@@ -13,7 +13,7 @@
       "destination": "/api/index"
     },
     {
-      "source": "/((?!api/|assets/|hero/|previews/|story/).*)",
+      "source": "/((?!api/|assets/|hero/|icons/|previews/|story/|manifest\\.webmanifest|sw\\.js).*)",
       "destination": "/index.html"
     }
   ]
