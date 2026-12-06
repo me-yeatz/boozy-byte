@@ -16,10 +16,12 @@ const PORT = Number(process.env.PORT || 3000);
 const ASSETS_DIR = path.resolve(__dirname, 'public', 'assets', 'aistudio');
 const PDF_ASSETS_DIR = path.resolve(__dirname, 'server-assets', 'pdf');
 const PRIVATE_PDFS_DIR = path.resolve(__dirname, 'private', 'pdfs');
-const VISITOR_STATS_DIR = path.resolve(__dirname, 'data');
+const VISITOR_STATS_DIR = process.env.VERCEL
+  ? '/tmp'
+  : path.resolve(__dirname, 'data');
 const VISITOR_STATS_FILE = path.join(VISITOR_STATS_DIR, 'visitor-stats.json');
 const VISITOR_COOKIE_NAME = 'bb_visitor';
-const VISITOR_ONLINE_TTL_MS = 5 * 60 * 1000;
+const STATS_TIMEZONE = process.env.STATS_TIMEZONE || 'Asia/Kuala_Lumpur';
 const VISITOR_UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DOWNLOAD_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
@@ -508,8 +510,6 @@ const UNKNOWN_LOCATION: VisitorLocation = {
 };
 
 let visitorStats: VisitorStats | null = null;
-// Active visitor ids with their last-seen timestamps (in-memory only).
-const visitorOnline = new Map<string, number>();
 const geoCache = new Map<string, { location: VisitorLocation; expiresAt: number }>();
 
 function emptyVisitorStats(): VisitorStats {
@@ -597,10 +597,19 @@ function pruneRecord(record: Record<string, number>, maxKeys: number): void {
 }
 
 function localDayKey(date = new Date()): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: STATS_TIMEZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(date);
+  } catch {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
 }
 
 function readCookie(cookieHeader: string | undefined, name: string): string | null {
@@ -763,32 +772,29 @@ async function resolveVisitorLocation(
   return (await lookupIpLocation(ip)) ?? UNKNOWN_LOCATION;
 }
 
-function pruneOnlineVisitors(now: number): void {
-  for (const [id, lastSeen] of visitorOnline) {
-    if (now - lastSeen > VISITOR_ONLINE_TTL_MS) {
-      visitorOnline.delete(id);
-    }
-  }
-}
-
 function buildVisitorPayload(location: VisitorLocation) {
   const stats = readVisitorStats();
-  pruneOnlineVisitors(Date.now());
+  const todayDate = localDayKey();
   const topLocations = Object.entries(stats.locationCounts)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 4)
     .map(([label, count]) => ({ label, count }));
+  const dailyHistory = Object.entries(stats.dailyViews)
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .slice(0, 7)
+    .map(([date, views]) => ({ date, views }));
   return {
     totalViews: stats.totalViews,
     uniqueVisitors: stats.uniqueVisitors,
-    online: visitorOnline.size,
-    todayViews: stats.dailyViews[localDayKey()] ?? 0,
+    todayDate,
+    todayViews: stats.dailyViews[todayDate] ?? 0,
+    dailyHistory,
     location,
     topLocations,
     recentVisits: stats.recentVisits.slice(0, 6),
     lastVisitAt: stats.lastVisitAt,
     serverTime: new Date().toISOString(),
-    serverTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    serverTimezone: STATS_TIMEZONE,
   };
 }
 
@@ -825,7 +831,6 @@ export function createApiApp() {
     stats.recentVisits.unshift({ at: visitedAt, location: location.label });
     stats.recentVisits = stats.recentVisits.slice(0, MAX_RECENT_VISITS);
 
-    visitorOnline.set(visitorId, now);
     saveVisitorStats();
 
     res.cookie(VISITOR_COOKIE_NAME, visitorId, {
