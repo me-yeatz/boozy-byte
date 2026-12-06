@@ -43,6 +43,13 @@ export interface ComicIssue {
   coverCharacterId: string;
   coverImage?: string;
   pdfFilename?: string;
+  /** External checkout URL (e.g. Stripe Payment Link). When set, the store routes purchase to it. */
+  purchaseUrl?: string;
+  /** Stripe-hosted embedded buy button (renders <stripe-buy-button>). */
+  stripeBuyButton?: {
+    buyButtonId: string;
+    publishableKey: string;
+  };
   previewFreePages?: number;
   previewPages?: PreviewPage[];
   chapters: {
@@ -50,6 +57,10 @@ export interface ComicIssue {
     narrative: string;
     dialogue: { speaker: string; line: string }[];
   }[];
+}
+
+export function getIssueAvailability(issue: Pick<ComicIssue, 'stripeBuyButton' | 'purchaseUrl'>) {
+  return issue.stripeBuyButton || issue.purchaseUrl ? 'available' : 'coming-soon';
 }
 
 export interface StoryChapter {
@@ -306,6 +317,10 @@ export const COMIC_CATALOG: ComicIssue[] = [
     coverCharacterId: 'boozy',
     coverImage: ED00_COVER_IMAGE,
     pdfFilename: 'ed00-boozy-and-byte.pdf',
+    stripeBuyButton: {
+      buyButtonId: 'buy_btn_1UjnxwFO0H1D9ck9i50iaJKm',
+      publishableKey: 'pk_live_51UjabOFO0H1D9ck9F1g7rVIrmvyma2wYMjT3pKD9eM0OwNdf44x7zmEFplSBINWfoUUzQp1oOmSBtV92SiKT7WNB00ZrSmBV8I',
+    },
     previewFreePages: ED00_FREE_PAGE_COUNT,
     previewPages: ED00_PREVIEW_PAGES,
     chapters: [
@@ -389,6 +404,10 @@ export const COMIC_CATALOG: ComicIssue[] = [
     coverCharacterId: 'bloom',
     coverImage: ED02_COVER_IMAGE,
     pdfFilename: 'ed02-boozy-pertempuran-berdamai.pdf',
+    stripeBuyButton: {
+      buyButtonId: 'buy_btn_1UjoB4FO0H1D9ck91YmpAalj',
+      publishableKey: 'pk_live_51UjabOFO0H1D9ck9F1g7rVIrmvyma2wYMjT3pKD9eM0OwNdf44x7zmEFplSBINWfoUUzQp1oOmSBtV92SiKT7WNB00ZrSmBV8I',
+    },
     previewFreePages: ED02_FREE_PAGE_COUNT,
     previewPages: ED02_PREVIEW_PAGES,
     chapters: [

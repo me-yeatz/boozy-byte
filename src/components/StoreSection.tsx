@@ -1,5 +1,6 @@
-import { BookOpen, Check, Download, Plus, ShoppingBag } from 'lucide-react';
-import { CHARACTERS, formatPrice, type ComicIssue } from '../data/comicData';
+import { BookOpen, Check, Clock, Download, Plus, ShoppingBag } from 'lucide-react';
+import { CHARACTERS, formatPrice, getIssueAvailability, type ComicIssue } from '../data/comicData';
+import StripeBuyButton from './StripeBuyButton';
 
 export type StoreFilter = 'all' | 'issues' | 'bundles';
 
@@ -153,6 +154,7 @@ export default function StoreSection({
                 : `${issue.title} featuring ${coverChar.name}`;
               const inCart = (cartQuantities[issue.id] || 0) > 0;
               const isPurchased = purchasedIssueIds.has(issue.id);
+              const isAvailable = getIssueAvailability(issue) === 'available';
               const featuredNames = issue.featuredCharacterIds
                 .map((id) => CHARACTERS.find((c) => c.id === id)?.name)
                 .filter(Boolean)
@@ -180,6 +182,21 @@ export default function StoreSection({
                         className="h-full w-full object-cover object-top"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#070B12] via-[#070B12]/35 to-transparent" />
+                      <div className="absolute left-4 top-4 z-10">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-bold tracking-[0.14em] uppercase shadow-[0_6px_18px_rgba(0,0,0,0.35)] backdrop-blur-sm ${
+                            isAvailable
+                              ? 'border-[#4ADE00]/60 bg-[#07140C]/85 text-[#4ADE00]'
+                              : 'border-[#FFB020]/60 bg-[#1A1205]/85 text-[#FFB020]'
+                          }`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${isAvailable ? 'bg-[#4ADE00]' : 'bg-[#FFB020]'}`}
+                            aria-hidden="true"
+                          />
+                          {isAvailable ? 'NOW AVAILABLE' : 'COMING UP SOON'}
+                        </span>
+                      </div>
                       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 sm:p-5">
                         <div>
                           <p
@@ -258,6 +275,30 @@ export default function StoreSection({
                           <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span>Download PDF</span>
                         </button>
+                      ) : !isAvailable ? (
+                        <div
+                          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[#FFB020]/45 bg-[#FFB020]/10 px-4 py-2 text-xs font-bold tracking-wide text-[#FFB020] whitespace-nowrap shrink-0"
+                          aria-label={`${issue.issueNumber} is coming up soon`}
+                        >
+                          <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>COMING UP SOON</span>
+                        </div>
+                      ) : issue.stripeBuyButton ? (
+                        <StripeBuyButton
+                          buyButtonId={issue.stripeBuyButton.buyButtonId}
+                          publishableKey={issue.stripeBuyButton.publishableKey}
+                          className="min-h-[42px]"
+                        />
+                      ) : issue.purchaseUrl ? (
+                        <a
+                          href={issue.purchaseUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="comic-cta-green inline-flex min-h-[42px] items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold whitespace-nowrap shrink-0 no-underline"
+                        >
+                          <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Buy Now · {formatPrice(issue.priceCents)}</span>
+                        </a>
                       ) : (
                         <>
                           <button

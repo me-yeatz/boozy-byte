@@ -11,6 +11,17 @@ export default function AboutSection({ onOpenStore }: AboutSectionProps) {
         <div className="comic-panel rounded-2xl p-6 sm:p-10">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
+              <img
+                src="/brand/yeatz-logo-256.webp"
+                srcSet="/brand/yeatz-logo-256.webp 256w, /brand/yeatz-logo-512.webp 512w"
+                sizes="(min-width: 640px) 112px, 88px"
+                alt="Yeatz Studio logo"
+                width={256}
+                height={256}
+                loading="lazy"
+                decoding="async"
+                className="mb-5 h-[88px] w-[88px] rounded-2xl border border-slate-800/80 bg-[#070B12]/70 object-contain p-2 shadow-[0_8px_24px_rgba(0,0,0,0.35)] sm:h-28 sm:w-28"
+              />
               <p className="font-mono text-xs font-medium text-[#00D4FF]">
                 About Us · Boozy &amp; Byte Press
               </p>

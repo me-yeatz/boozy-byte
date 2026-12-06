@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, ChevronLeft, ChevronRight, Download, Lock, ShoppingBag, X } from 'lucide-react';
-import { formatPrice, type ComicIssue } from '../data/comicData';
+import { BookOpen, ChevronLeft, ChevronRight, Clock, Download, Lock, ShoppingBag, X } from 'lucide-react';
+import { formatPrice, getIssueAvailability, type ComicIssue } from '../data/comicData';
+import StripeBuyButton from './StripeBuyButton';
 
 const MAX_FREE_PREVIEW_PAGES = 2;
 
@@ -68,24 +69,41 @@ export default function IssuePreviewModal({
       ? freePages[readerIndex]
       : null;
 
+  const isAvailable = getIssueAvailability(issue) === 'available';
+
   const handlePrimaryAction = () => {
     if (isPurchased && onOpenVault) {
       onOpenVault();
       onClose();
       return;
     }
+    if (!isAvailable) {
+      return;
+    }
+    if (issue.stripeBuyButton) {
+      // Stripe's embedded buy button handles checkout; no in-app cart action.
+      return;
+    }
+    if (issue.purchaseUrl) {
+      window.open(issue.purchaseUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
     onPurchase(issue.id);
     onClose();
   };
 
-  const panelWidthClass = pages ? 'max-w-5xl' : 'max-w-2xl';
+    const panelWidthClass = pages ? 'max-w-5xl' : 'max-w-2xl';
   const footerLabel = isPurchased
     ? 'Download PDF in Vault'
-    : isInCart
-      ? 'Proceed to Checkout'
-      : pages
-        ? `Purchase Full PDF · ${formatPrice(issue.priceCents)}`
-        : `Add PDF to Cart · ${formatPrice(issue.priceCents)}`;
+    : !isAvailable
+      ? 'Coming Up Soon'
+      : issue.purchaseUrl
+        ? `Buy Securely with Stripe · ${formatPrice(issue.priceCents)}`
+        : isInCart
+          ? 'Proceed to Checkout'
+          : pages
+            ? `Purchase Full PDF · ${formatPrice(issue.priceCents)}`
+            : `Add PDF to Cart · ${formatPrice(issue.priceCents)}`;
 
   return (
     <div
@@ -293,8 +311,8 @@ export default function IssuePreviewModal({
                         <span className="font-mono text-[10px] font-bold text-white">
                           PAGE {page.pageNumber}
                         </span>
-                        <span className="text-[10px] font-semibold text-[#4ADE00] opacity-0 transition-opacity group-hover:opacity-100">
-                          {isPurchased ? 'Download PDF' : 'Click to unlock'}
+                        <span className={`text-[10px] font-semibold opacity-0 transition-opacity group-hover:opacity-100 ${!isPurchased && !isAvailable ? 'text-[#FFB020]' : 'text-[#4ADE00]'}`}>
+                          {isPurchased ? 'Download PDF' : !isAvailable ? 'Coming up soon' : issue.stripeBuyButton ? 'Buy below' : issue.purchaseUrl ? 'Buy securely' : 'Click to unlock'}
                         </span>
                       </div>
                     </button>
@@ -380,20 +398,33 @@ export default function IssuePreviewModal({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={handlePrimaryAction}
-            className="comic-cta-green inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 py-2.5 text-xs font-bold whitespace-nowrap cursor-pointer"
-          >
-            {isPurchased ? (
-              <Download className="h-4 w-4" aria-hidden="true" />
-            ) : pages ? (
-              <Lock className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-            )}
-            {footerLabel}
-          </button>
+          {!isPurchased && !isAvailable ? (
+            <div className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#FFB020]/45 bg-[#FFB020]/10 px-5 py-2.5 text-xs font-bold tracking-wide text-[#FFB020] whitespace-nowrap">
+              <Clock className="h-4 w-4" aria-hidden="true" />
+              COMING UP SOON
+            </div>
+          ) : issue.stripeBuyButton && !isPurchased ? (
+            <StripeBuyButton
+              buyButtonId={issue.stripeBuyButton.buyButtonId}
+              publishableKey={issue.stripeBuyButton.publishableKey}
+              className="min-h-[44px]"
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={handlePrimaryAction}
+              className="comic-cta-green inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 py-2.5 text-xs font-bold whitespace-nowrap cursor-pointer"
+            >
+              {isPurchased ? (
+                <Download className="h-4 w-4" aria-hidden="true" />
+              ) : pages ? (
+                <Lock className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              )}
+              {footerLabel}
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { CalendarDays, Menu, ShoppingBag, X } from 'lucide-react';
 
 interface NavbarProps {
   cartCount: number;
   hasDownloads: boolean;
+  todayViews?: number | null;
   onOpenCart: () => void;
   onNavigate: (sectionId: string) => void;
 }
@@ -16,7 +17,13 @@ const NAV_LINKS = [
   { label: 'About Us', target: 'about' },
 ];
 
-export default function Navbar({ cartCount, hasDownloads, onOpenCart, onNavigate }: NavbarProps) {
+export default function Navbar({
+  cartCount,
+  hasDownloads,
+  todayViews,
+  onOpenCart,
+  onNavigate,
+}: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleNavClick = (target: string) => {
@@ -56,8 +63,21 @@ export default function Navbar({ cartCount, hasDownloads, onOpenCart, onNavigate
           ))}
         </nav>
 
-        {/* Zone 3: 1 primary action + mobile menu toggle */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: daily visits pill + primary action + mobile menu toggle */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          {typeof todayViews === 'number' && (
+            <button
+              type="button"
+              onClick={() => handleNavClick('visitor-stats')}
+              title="View daily visitor log"
+              className="hidden sm:inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0F1726] px-3 py-1.5 font-mono text-[11px] font-semibold text-slate-300 transition-colors hover:border-[#00D4FF]/60 hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <CalendarDays className="h-3.5 w-3.5 text-[#00D4FF]" aria-hidden="true" />
+              <span className="tabular-nums text-white">{todayViews}</span>
+              <span className="text-slate-400">today</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onOpenCart}

@@ -12,6 +12,7 @@ import Navbar from './components/Navbar';
 import StoreSection, { type StoreFilter } from './components/StoreSection';
 import StorySection from './components/StorySection';
 import VisitorBadge from './components/VisitorBadge';
+import { useVisitorStats } from './hooks/useVisitorStats';
 import {
   CHARACTERS,
   COMIC_CATALOG,
@@ -32,6 +33,7 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerView, setDrawerView] = useState<DrawerTab>('cart');
   const [completedOrders, setCompletedOrders] = useState<CompletedOrder[]>([]);
+  const { snapshot: visitorSnapshot, statsReachable } = useVisitorStats();
 
   // Hydrate catalog prices from authoritative server endpoint while keeping zero-latency initial render
   useEffect(() => {
@@ -137,6 +139,7 @@ export default function App() {
       <Navbar
         cartCount={totalCartItems}
         hasDownloads={completedOrders.length > 0}
+        todayViews={visitorSnapshot?.todayViews ?? null}
         onOpenCart={() => {
           setDrawerView(totalCartItems === 0 && completedOrders.length > 0 ? 'vault' : 'cart');
           setDrawerOpen(true);
@@ -249,9 +252,11 @@ export default function App() {
             </a>
           </div>
         </div>
-      </footer>
 
-      <VisitorBadge />
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <VisitorBadge snapshot={visitorSnapshot} statsReachable={statsReachable} />
+        </div>
+      </footer>
 
       <CharacterSheetModal
         character={inspectedCharacter}
