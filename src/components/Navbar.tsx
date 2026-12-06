@@ -1,0 +1,113 @@
+import { useState } from 'react';
+import { Menu, ShoppingBag, X } from 'lucide-react';
+
+interface NavbarProps {
+  cartCount: number;
+  hasDownloads: boolean;
+  onOpenCart: () => void;
+  onNavigate: (sectionId: string) => void;
+}
+
+const NAV_LINKS = [
+  { label: 'Home', target: 'home' },
+  { label: 'The Story', target: 'story' },
+  { label: 'Characters', target: 'characters' },
+  { label: 'Store', target: 'store' },
+  { label: 'About Us', target: 'about' },
+];
+
+export default function Navbar({ cartCount, hasDownloads, onOpenCart, onNavigate }: NavbarProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const handleNavClick = (target: string) => {
+    setMobileMenuOpen(false);
+    onNavigate(target);
+  };
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-slate-800/90 bg-[#070B12]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6">
+        {/* Zone 1: Brand wordmark (single text element) */}
+        <a
+          href="#home"
+          onClick={(e) => {
+            e.preventDefault();
+            handleNavClick('home');
+          }}
+          className="font-display text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00D4FF]"
+        >
+          Boozy <span className="text-[#00D4FF]">&amp;</span> <span className="text-[#4ADE00]">Byte</span>
+        </a>
+
+        {/* Zone 2: 5 clean single-line navigation links */}
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.target}
+              href={`#${link.target}`}
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavClick(link.target);
+              }}
+              className="text-sm font-medium text-slate-300 transition-colors hover:text-white hover:underline hover:decoration-[#00D4FF] hover:underline-offset-8 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00D4FF]"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        {/* Zone 3: 1 primary action + mobile menu toggle */}
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenCart}
+            className="comic-cta-cyan inline-flex min-h-[40px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold tracking-tight whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              {cartCount > 0
+                ? `Checkout (${cartCount})`
+                : hasDownloads
+                  ? 'Downloads'
+                  : 'Cart (0)'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-[#0F1726] text-slate-200 hover:border-slate-700 hover:text-white md:hidden cursor-pointer"
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Dropdown Navigation */}
+      {mobileMenuOpen && (
+        <nav
+          aria-label="Mobile navigation"
+          className="border-t border-slate-800 bg-[#0B111E] px-4 py-3 md:hidden"
+        >
+          <div className="flex flex-col gap-1">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.target}
+                href={`#${link.target}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick(link.target);
+                }}
+                className="flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-slate-200 hover:bg-slate-800/70 hover:text-white"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+        </nav>
+      )}
+    </header>
+  );
+}

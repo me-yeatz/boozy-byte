@@ -1,0 +1,300 @@
+import { BookOpen, Check, Download, Plus, ShoppingBag } from 'lucide-react';
+import { CHARACTERS, formatPrice, type ComicIssue } from '../data/comicData';
+
+export type StoreFilter = 'all' | 'issues' | 'bundles';
+
+interface StoreSectionProps {
+  catalog: ComicIssue[];
+  filter: StoreFilter;
+  characterFilterId: string | null;
+  cartQuantities: Record<string, number>;
+  purchasedIssueIds: Set<string>;
+  completedOrdersCount: number;
+  onChangeFilter: (next: StoreFilter) => void;
+  onClearCharacterFilter: () => void;
+  onAddToCart: (issueId: string) => void;
+  onPurchaseIssue: (issueId: string) => void;
+  onPreviewIssue: (issue: ComicIssue) => void;
+  onOpenVault: () => void;
+}
+
+export default function StoreSection({
+  catalog,
+  filter,
+  characterFilterId,
+  cartQuantities,
+  purchasedIssueIds,
+  completedOrdersCount,
+  onChangeFilter,
+  onClearCharacterFilter,
+  onAddToCart,
+  onPurchaseIssue,
+  onPreviewIssue,
+  onOpenVault,
+}: StoreSectionProps) {
+  const activeFilterCharacter = characterFilterId
+    ? CHARACTERS.find((c) => c.id === characterFilterId)
+    : null;
+
+  const filteredIssues = catalog.filter((item) => {
+    if (filter === 'issues' && item.id === 'complete-bundle') return false;
+    if (filter === 'bundles' && item.id !== 'complete-bundle') return false;
+    if (characterFilterId && !item.featuredCharacterIds.includes(characterFilterId)) return false;
+    return true;
+  });
+
+  return (
+    <section id="store" className="border-b border-slate-800/80 bg-[#090E18] py-16 sm:py-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <p className="font-mono text-xs font-medium text-[#4ADE00]">
+              PDF Comic Store · Instant Encrypted Delivery
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              Collect Volume 1 in high-res DRM-free PDF
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-slate-300">
+              Preview 2 free pages or purchase any edition directly. Every checkout unlocks a
+              secure, signed download link for your DRM-free PDF edition.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Segmented Filter Control */}
+            <div
+              role="group"
+              aria-label="Filter comic editions"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-[#070B12] p-1"
+            >
+              {(
+                [
+                  { id: 'all', label: 'All Editions' },
+                  { id: 'issues', label: 'Single Issues' },
+                  { id: 'bundles', label: 'Bundles' },
+                ] as const
+              ).map((tab) => {
+                const isActive = filter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => onChangeFilter(tab.id)}
+                    className={`min-h-[36px] rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'bg-[#00D4FF] text-[#041019]'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {completedOrdersCount > 0 && (
+              <button
+                type="button"
+                onClick={onOpenVault}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#4ADE00]/60 bg-[#070B12] px-4 py-2 text-xs font-bold text-[#4ADE00] hover:bg-[#4ADE00]/10 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Download Vault ({completedOrdersCount})</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {activeFilterCharacter && (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-[#0F1726] px-4 py-2.5 text-xs">
+            <span className="text-slate-300">
+              Showing PDF editions featuring{' '}
+              <strong className="text-white">{activeFilterCharacter.name}</strong> (
+              {activeFilterCharacter.title})
+            </span>
+            <button
+              type="button"
+              onClick={onClearCharacterFilter}
+              className="font-semibold text-[#00D4FF] hover:underline cursor-pointer"
+            >
+              Show All Issues
+            </button>
+          </div>
+        )}
+
+        {/* Store Catalog Grid */}
+        {filteredIssues.length === 0 ? (
+          <div className="mt-8 flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-[#070B12] px-6 py-14 text-center">
+            <p className="font-display text-lg font-bold text-white">
+              No editions match the active filters
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              Try switching back to All Editions or clearing the character filter.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                onChangeFilter('all');
+                onClearCharacterFilter();
+              }}
+              className="comic-cta-cyan mt-5 inline-flex min-h-[40px] items-center rounded-lg px-4 py-2 text-xs font-bold cursor-pointer"
+            >
+              Show All Editions
+            </button>
+          </div>
+        ) : (
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {filteredIssues.map((issue) => {
+              const coverChar =
+                CHARACTERS.find((c) => c.id === issue.coverCharacterId) || CHARACTERS[0];
+              const coverSrc = issue.coverImage || coverChar.sheetImage;
+              const coverAlt = issue.coverImage
+                ? `${issue.title} — ${issue.subtitle} cover`
+                : `${issue.title} featuring ${coverChar.name}`;
+              const inCart = (cartQuantities[issue.id] || 0) > 0;
+              const isPurchased = purchasedIssueIds.has(issue.id);
+              const featuredNames = issue.featuredCharacterIds
+                .map((id) => CHARACTERS.find((c) => c.id === id)?.name)
+                .filter(Boolean)
+                .join(', ');
+              const freeReviewPages = issue.previewPages
+                ? Math.min(
+                    2,
+                    issue.previewFreePages ??
+                      issue.previewPages.filter((page) => !page.locked).length
+                  )
+                : 0;
+
+              return (
+                <article
+                  key={issue.id}
+                  className="comic-panel comic-panel-interactive flex flex-col justify-between overflow-hidden rounded-2xl"
+                >
+                  <div>
+                    {/* Cover Visual Frame */}
+                    <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-slate-800 bg-[#070B12]">
+                      <img
+                        src={coverSrc}
+                        alt={coverAlt}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover object-top"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#070B12] via-[#070B12]/35 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 sm:p-5">
+                        <div>
+                          <p
+                            className="font-mono text-xs font-bold"
+                            style={{ color: issue.coverAccentHex }}
+                          >
+                            {issue.issueNumber} · {issue.tag}
+                          </p>
+                          <h3 className="mt-0.5 font-display text-xl font-extrabold text-white sm:text-2xl">
+                            {issue.title}
+                          </h3>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Card Body */}
+                    <div className="p-5 sm:p-6">
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-400">
+                        <span>{issue.pages} Pages</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{issue.fileSizeMb} PDF</span>
+                        {issue.language && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>{issue.language}</span>
+                          </>
+                        )}
+                        <span aria-hidden="true">·</span>
+                        <span>Starring {featuredNames}</span>
+                      </div>
+
+                      <p className="mt-3 text-sm leading-relaxed text-slate-300">{issue.synopsis}</p>
+
+                      <ul className="mt-4 space-y-1.5 border-t border-slate-800/80 pt-4 text-xs text-slate-300">
+                        {issue.highlights.map((point) => (
+                          <li key={point} className="flex items-center gap-2">
+                            <Check className="h-3.5 w-3.5 shrink-0 text-[#4ADE00]" aria-hidden="true" />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Price + Actions Footer */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 bg-[#0B1220] px-5 py-4 sm:px-6">
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-mono text-2xl font-bold tabular-nums text-white">
+                        {formatPrice(issue.priceCents)}
+                      </span>
+                      {issue.originalPriceCents && (
+                        <span className="font-mono text-xs tabular-nums text-slate-500 line-through">
+                          {formatPrice(issue.originalPriceCents)}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onPreviewIssue(issue)}
+                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-700 bg-[#070B12] px-3.5 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-slate-500 hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        <BookOpen className="h-3.5 w-3.5 text-[#00D4FF]" aria-hidden="true" />
+                        <span>
+                          {freeReviewPages > 0 ? `Read ${freeReviewPages} Pages` : 'Preview'}
+                        </span>
+                      </button>
+
+                      {isPurchased ? (
+                        <button
+                          type="button"
+                          onClick={onOpenVault}
+                          className="comic-cta-green inline-flex min-h-[42px] items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Download PDF</span>
+                        </button>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => onAddToCart(issue.id)}
+                            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
+                              inCart
+                                ? 'border border-[#00D4FF]/60 bg-[#00D4FF]/15 text-[#00D4FF] hover:bg-[#00D4FF]/25'
+                                : 'comic-cta-cyan'
+                            }`}
+                          >
+                            {inCart ? (
+                              <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            ) : (
+                              <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            )}
+                            <span>{inCart ? 'In Cart' : 'Add to Cart'}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => onPurchaseIssue(issue.id)}
+                            className="comic-cta-green inline-flex min-h-[42px] items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
+                          >
+                            <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>Purchase</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

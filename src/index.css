@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #070b12;
+    color: #f8fafc;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: #070b12;
+    color: #f8fafc;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.comic-halftone {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.11) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Desktop hero wallpaper: pinned to the viewport so it stays put while the page scrolls. */
+@media (min-width: 960px) {
+  .hero-wallpaper {
+    background-image: url('/hero/moonlit-roster.webp');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    background-attachment: fixed;
+  }
+}
+
+.comic-panel {
+  background-color: #0f1726;
+  border: 2px solid #1e293b;
+  box-shadow: 5px 5px 0px #020408;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.comic-panel-interactive:hover {
+  transform: translateY(-2px);
+  border-color: #334155;
+  box-shadow: 7px 7px 0px #020408;
+}
+
+.comic-cta-cyan {
+  background-color: #00d4ff;
+  color: #041019;
+  border: 2px solid #041019;
+  box-shadow: 4px 4px 0px #020408;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.comic-cta-cyan:hover {
+  background-color: #38e0ff;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px #020408;
+}
+
+.comic-cta-cyan:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #020408;
+}
+
+.comic-cta-green {
+  background-color: #4ade00;
+  color: #051402;
+  border: 2px solid #051402;
+  box-shadow: 4px 4px 0px #020408;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.comic-cta-green:hover {
+  background-color: #62f218;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px #020408;
+}
+
+.comic-cta-green:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #020408;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .comic-panel,
+  .comic-cta-cyan,
+  .comic-cta-green {
+    transition: none;
+  }
+}

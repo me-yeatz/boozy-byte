@@ -1,0 +1,6 @@
+{
+  "name": "Boozy & Byte — Digital PDF Comic & Lore Vault",
+  "description": "Official Boozy & Byte comic universe storefront featuring story chapters, six spirit character dossiers, and instant encrypted PDF comic downloads.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

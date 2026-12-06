@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+coverage/
+/data/
+private/pdfs/
+private/artwork/
+.vercel/
+.DS_Store
+*.log
+.env*
+!.env.example
