@@ -30,6 +30,8 @@ export const en = {
   'story.eyebrow': 'The Story · Volume 1 Narrative Arc',
   'story.title': 'Where wandering flames meet encrypted silence',
   'story.cta': 'Read in PDF Editions',
+  'story.fiveHeroes':
+    'In the midst of this wonder, five little heroes are destined to meet in the Village of Five Heroes, the gathering place where the journeys of their lives begin to converge. They come not only from different tribes, but also from five unique regions that form the balance of Aethelgard:',
 
   'characters.eyebrow': 'Character Details & Background · Cast of 06 Spirits',
   'characters.title': 'Every spirit carries a flame and a secret',
@@ -132,6 +134,8 @@ export const ms: Record<TranslationKey, string> = {
   'story.eyebrow': 'Kisah · Arco Cerita Volume 1',
   'story.title': 'Di mana nyalaan mengembara bertemu dengan kebisuan tersulit',
   'story.cta': 'Baca dalam Edisi PDF',
+  'story.fiveHeroes':
+    'Di tengah-tengah keajaiban ini, lima wira kecil telah ditakdirkan untuk bertemu di Desa Lima Wira, pusat pertemuan di mana perjalanan hidup mereka mula bersatu. Mereka bukan sahaja datang dari puak yang berbeza, tetapi juga dari lima wilayah unik yang membentuk keseimbangan Aethelgard:',
 
   'characters.eyebrow': 'Butiran Watak & Latar Belakang · Enam Roh',
   'characters.title': 'Setiap roh membawa nyalaan dan rahsia',

@@ -1,5 +1,16 @@
 import { useState } from 'react';
-import { CalendarDays, Menu, ShoppingBag, X } from 'lucide-react';
+import {
+  BookOpen,
+  CalendarDays,
+  House,
+  Info,
+  Menu,
+  ShoppingBag,
+  Store,
+  Users,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { LANGUAGES, useLanguage, type TranslationKey } from '../i18n';
 
 interface NavbarProps {
@@ -10,12 +21,12 @@ interface NavbarProps {
   onNavigate: (sectionId: string) => void;
 }
 
-const NAV_LINKS: { key: TranslationKey; target: string }[] = [
-  { key: 'nav.home', target: 'home' },
-  { key: 'nav.story', target: 'story' },
-  { key: 'nav.characters', target: 'characters' },
-  { key: 'nav.store', target: 'store' },
-  { key: 'nav.about', target: 'about' },
+const NAV_LINKS: { key: TranslationKey; target: string; icon: LucideIcon }[] = [
+  { key: 'nav.home', target: 'home', icon: House },
+  { key: 'nav.story', target: 'story', icon: BookOpen },
+  { key: 'nav.characters', target: 'characters', icon: Users },
+  { key: 'nav.store', target: 'store', icon: Store },
+  { key: 'nav.about', target: 'about', icon: Info },
 ];
 
 export default function Navbar({
@@ -50,19 +61,23 @@ export default function Navbar({
 
         {/* Zone 2: 5 clean single-line navigation links */}
         <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.target}
-              href={`#${link.target}`}
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick(link.target);
-              }}
-              className="text-sm font-medium text-slate-300 transition-colors hover:text-white hover:underline hover:decoration-[#00D4FF] hover:underline-offset-8 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00D4FF]"
-            >
-              {t(link.key)}
-            </a>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const Icon = link.icon;
+            return (
+              <a
+                key={link.target}
+                href={`#${link.target}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick(link.target);
+                }}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 transition-colors hover:text-white hover:underline hover:decoration-[#00D4FF] hover:underline-offset-8 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00D4FF]"
+              >
+                <Icon className="h-4 w-4 shrink-0 text-[#00D4FF]" aria-hidden="true" />
+                <span className="uppercase">{t(link.key).toUpperCase()}</span>
+              </a>
+            );
+          })}
         </nav>
 
         {/* Zone 3: language toggle + daily visits pill + primary action + mobile menu toggle */}
@@ -136,19 +151,23 @@ export default function Navbar({
           className="border-t border-slate-800 bg-[#0B111E] px-4 py-3 md:hidden"
         >
           <div className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.target}
-                href={`#${link.target}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavClick(link.target);
-                }}
-                className="flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-slate-200 hover:bg-slate-800/70 hover:text-white"
-              >
-                {t(link.key)}
-              </a>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const Icon = link.icon;
+              return (
+                <a
+                  key={link.target}
+                  href={`#${link.target}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(link.target);
+                  }}
+                  className="flex min-h-[44px] items-center gap-2 rounded-md px-3 text-sm font-medium text-slate-200 hover:bg-slate-800/70 hover:text-white"
+                >
+                  <Icon className="h-4 w-4 shrink-0 text-[#00D4FF]" aria-hidden="true" />
+                  <span className="uppercase">{t(link.key).toUpperCase()}</span>
+                </a>
+              );
+            })}
           </div>
         </nav>
       )}

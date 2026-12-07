@@ -85,6 +85,13 @@ export default function StorySection({ onSelectCharacter, onShopIssue }: StorySe
           </figcaption>
         </figure>
 
+        {/* The five heroes and the five regions of Aethelgard */}
+        <blockquote className="mt-8 rounded-xl border-l-4 border-[#4ADE00] bg-[#0B1220] px-5 py-4 sm:px-6 sm:py-5">
+          <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+            {t('story.fiveHeroes')}
+          </p>
+        </blockquote>
+
         {/* 3-Panel Comic Narrative Grid */}
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
           {STORY_CHAPTERS.map((chapter) => {
