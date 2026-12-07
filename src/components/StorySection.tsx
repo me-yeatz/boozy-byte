@@ -5,6 +5,7 @@ import {
   AETHELGARD_MAP_SRCSET,
   CHARACTERS,
   STORY_CHAPTERS,
+  VOLUME_1_STORY_SYNOPSIS,
 } from '../data/comicData';
 
 interface StorySectionProps {
@@ -25,10 +26,7 @@ export default function StorySection({ onSelectCharacter, onShopIssue }: StorySe
               Where wandering flames meet encrypted silence
             </h2>
             <p className="mt-3 text-base leading-relaxed text-slate-300">
-              Beyond the misty torii gates lies the Spirit Realm—a threshold where forgotten
-              memories drift like embers. When Boozy’s playful blue spark collides with Byte’s
-              analytical ether scythe, six distinct spirits are drawn into a mystery that
-              threatens to unravel the boundary between life and memory.
+              {VOLUME_1_STORY_SYNOPSIS}
             </p>
           </div>
 
