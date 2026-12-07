@@ -358,6 +358,10 @@ export const COMIC_CATALOG: ComicIssue[] = [
     coverCharacterId: 'boozy',
     coverImage: ED01_COVER_IMAGE,
     pdfFilename: 'ed01-boozy-geng-bayang.pdf',
+    stripeBuyButton: {
+      buyButtonId: 'buy_btn_1UjoDhFO0H1D9ck9xaiRAmdd',
+      publishableKey: 'pk_live_51UjabOFO0H1D9ck9F1g7rVIrmvyma2wYMjT3pKD9eM0OwNdf44x7zmEFplSBINWfoUUzQp1oOmSBtV92SiKT7WNB00ZrSmBV8I',
+    },
     previewFreePages: ED01_FREE_PAGE_COUNT,
     previewPages: ED01_PREVIEW_PAGES,
     chapters: [
