@@ -303,8 +303,8 @@ export const COMIC_CATALOG: ComicIssue[] = [
   {
     id: 'issue-00',
     issueNumber: 'Edition 00',
-    title: 'Boozy & Byte',
-    subtitle: 'Rahsia Kelahiran Si Hantu Kecil',
+    title: 'Rahsia Kelahiran Si Hantu Kecil',
+    subtitle: 'Boozy & Byte · Origin Story',
     tag: 'Origin Story',
     pages: ED00_PAGE_COUNT,
     fileSizeMb: '101.9 MB',
