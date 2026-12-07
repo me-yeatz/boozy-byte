@@ -1,4 +1,4 @@
-import { BookOpen, Check, Clock, Download, Plus, ShoppingBag } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, Clock, Download, Plus, ShoppingBag } from 'lucide-react';
 import { CHARACTERS, formatPrice, getIssueAvailability, type ComicIssue } from '../data/comicData';
 import StripeBuyButton from './StripeBuyButton';
 
@@ -45,7 +45,72 @@ export default function StoreSection({
   });
 
   return (
-    <section id="store" className="border-b border-slate-800/80 bg-[#090E18] py-16 sm:py-20">
+    <>
+      {/* How to Purchase — collapsible dropdown above the store catalog */}
+      <section className="border-b border-slate-800/80 bg-[#090E18] py-10 sm:py-14">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <details className="group rounded-2xl border border-slate-800 bg-[#0B1220]">
+            <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 sm:px-6">
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#4ADE00] uppercase">
+                  How to Purchase
+                </p>
+                <p className="mt-1 font-display text-lg font-extrabold text-white sm:text-xl">
+                  Secure PDF checkout, step by step
+                </p>
+              </div>
+              <span
+                aria-hidden="true"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-[#070B12] text-slate-200 transition-transform duration-200 group-open:rotate-180"
+              >
+                <ChevronDown className="h-4 w-4" />
+              </span>
+            </summary>
+
+            <div className="border-t border-slate-800 px-5 py-6 sm:px-6">
+              <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <li className="rounded-xl border border-slate-800 bg-[#070B12] p-5">
+                  <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#00D4FF] uppercase">
+                    Step 01 · Preview
+                  </p>
+                  <p className="mt-2 text-sm font-semibold text-white">Read the first 2 pages free</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                    Every edition opens with two readable pages. Pages 3+ are locked until checkout.
+                  </p>
+                </li>
+                <li className="rounded-xl border border-slate-800 bg-[#070B12] p-5">
+                  <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#4ADE00] uppercase">
+                    Step 02 · Checkout
+                  </p>
+                  <p className="mt-2 text-sm font-semibold text-white">Complete Stripe checkout</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                    Available editions pay securely through the embedded Stripe checkout button. It
+                    unlocks a cryptographically signed download link for your DRM-free PDF.
+                  </p>
+                </li>
+                <li className="rounded-xl border border-slate-800 bg-[#070B12] p-5">
+                  <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#F472B6] uppercase">
+                    Step 03 · Download
+                  </p>
+                  <p className="mt-2 text-sm font-semibold text-white">Grab your PDF</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                    Your secure download link is issued after payment. Links expire after 24 hours and
+                    cap at 10 downloads per edition.
+                  </p>
+                </li>
+              </ol>
+
+              <p className="mt-5 text-xs leading-relaxed text-slate-400">
+                Editions marked <span className="font-semibold text-[#FFB020]">COMING UP SOON</span>{' '}
+                are in preparation and not open for purchase yet. When an edition is available, its
+                checkout button activates on this page.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="store" className="border-b border-slate-800/80 bg-[#090E18] py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
@@ -336,6 +401,7 @@ export default function StoreSection({
           </div>
         )}
       </div>
-    </section>
+      </section>
+    </>
   );
 }
