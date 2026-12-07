@@ -1,4 +1,15 @@
-import { BookOpen, Check, ChevronDown, Clock, Download, Plus, ShoppingBag } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  BookOpen,
+  Check,
+  ChevronDown,
+  Clock,
+  Download,
+  Plus,
+  ShoppingBag,
+  X,
+  ZoomIn,
+} from 'lucide-react';
 import { CHARACTERS, formatPrice, getIssueAvailability, type ComicIssue } from '../data/comicData';
 import { useLanguage } from '../i18n';
 import StripeBuyButton from './StripeBuyButton';
@@ -35,9 +46,25 @@ export default function StoreSection({
   onOpenVault,
 }: StoreSectionProps) {
   const { t } = useLanguage();
+  const [zoomIssue, setZoomIssue] = useState<ComicIssue | null>(null);
+
+  useEffect(() => {
+    if (!zoomIssue) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setZoomIssue(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [zoomIssue]);
 
   const activeFilterCharacter = characterFilterId
     ? CHARACTERS.find((c) => c.id === characterFilterId)
+    : null;
+
+  const zoomCover = zoomIssue
+    ? zoomIssue.coverImage ||
+      CHARACTERS.find((c) => c.id === zoomIssue.coverCharacterId)?.sheetImage ||
+      CHARACTERS[0].sheetImage
     : null;
 
   const filteredIssues = catalog.filter((item) => {
@@ -238,14 +265,21 @@ export default function StoreSection({
                   <div>
                     {/* Cover Visual Frame */}
                     <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-slate-800 bg-[#070B12]">
-                      <img
-                        src={coverSrc}
-                        alt={coverAlt}
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover object-top"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#070B12] via-[#070B12]/35 to-transparent" />
-                      <div className="absolute left-4 top-4 z-10">
+                      <button
+                        type="button"
+                        onClick={() => setZoomIssue(issue)}
+                        aria-label={`${t('store.zoomCover')}: ${issue.title}`}
+                        className="group absolute inset-0 block h-full w-full cursor-zoom-in overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00D4FF]"
+                      >
+                        <img
+                          src={coverSrc}
+                          alt={coverAlt}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-110"
+                        />
+                      </button>
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070B12] via-[#070B12]/35 to-transparent" />
+                      <div className="pointer-events-none absolute left-4 top-4 z-10">
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-bold tracking-[0.14em] uppercase shadow-[0_6px_18px_rgba(0,0,0,0.35)] backdrop-blur-sm ${
                             isAvailable
@@ -260,7 +294,7 @@ export default function StoreSection({
                           {isAvailable ? t('store.nowAvailable') : t('store.comingUpSoon')}
                         </span>
                       </div>
-                      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 sm:p-5">
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 sm:p-5">
                         <div>
                           <p
                             className="font-mono text-xs font-bold"
@@ -272,6 +306,9 @@ export default function StoreSection({
                             {issue.title}
                           </h3>
                         </div>
+                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-700/80 bg-[#070B12]/80 text-[#00D4FF]">
+                          <ZoomIn className="h-4 w-4" aria-hidden="true" />
+                        </span>
                       </div>
                     </div>
 
@@ -418,6 +455,41 @@ export default function StoreSection({
           </div>
         )}
       </div>
+
+      {/* Full-size cover zoom viewer */}
+      {zoomIssue && zoomCover && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm sm:p-8"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${zoomIssue.title} cover preview`}
+          onClick={() => setZoomIssue(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setZoomIssue(null)}
+            aria-label={t('store.closeZoom')}
+            className="absolute right-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-700 bg-[#0F1726] text-slate-200 transition-colors hover:border-slate-500 hover:text-white cursor-pointer"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <div
+            className="w-full max-w-5xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <img
+              src={zoomCover}
+              alt={`${zoomIssue.title} — ${zoomIssue.subtitle} cover`}
+              referrerPolicy="no-referrer"
+              className="mx-auto max-h-[82vh] w-auto max-w-full rounded-xl object-contain shadow-2xl"
+            />
+            <p className="mt-4 text-center font-mono text-xs font-bold text-[#00D4FF]">
+              {zoomIssue.issueNumber} · {zoomIssue.title}
+            </p>
+            <p className="mt-1 text-center text-xs text-slate-400">{t('store.zoomCover')}</p>
+          </div>
+        </div>
+      )}
       </section>
     </>
   );
