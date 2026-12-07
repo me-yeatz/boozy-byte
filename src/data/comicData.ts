@@ -512,5 +512,5 @@ export const COMIC_CATALOG: ComicIssue[] = [
 ];
 
 export function formatPrice(cents: number): string {
-  return `RM${(cents / 100).toFixed(2)}`;
+  return `MYR${(cents / 100).toFixed(2)}`;
 }
