@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, ChevronLeft, ChevronRight, Clock, Download, Lock, ShoppingBag, X } from 'lucide-react';
 import { formatPrice, getIssueAvailability, type ComicIssue } from '../data/comicData';
-import StripeBuyButton from './StripeBuyButton';
 
 const MAX_FREE_PREVIEW_PAGES = 2;
 
@@ -78,10 +77,6 @@ export default function IssuePreviewModal({
       return;
     }
     if (!isAvailable) {
-      return;
-    }
-    if (issue.stripeBuyButton) {
-      // Stripe's embedded buy button handles checkout; no in-app cart action.
       return;
     }
     if (issue.purchaseUrl) {
@@ -312,7 +307,7 @@ export default function IssuePreviewModal({
                           PAGE {page.pageNumber}
                         </span>
                         <span className={`text-[10px] font-semibold opacity-0 transition-opacity group-hover:opacity-100 ${!isPurchased && !isAvailable ? 'text-[#FFB020]' : 'text-[#4ADE00]'}`}>
-                          {isPurchased ? 'Download PDF' : !isAvailable ? 'Coming up soon' : issue.stripeBuyButton ? 'Buy below' : issue.purchaseUrl ? 'Buy securely' : 'Click to unlock'}
+                          {isPurchased ? 'Download PDF' : !isAvailable ? 'Coming up soon' : issue.purchaseUrl ? 'Buy securely' : 'Click to unlock'}
                         </span>
                       </div>
                     </button>
@@ -403,12 +398,6 @@ export default function IssuePreviewModal({
               <Clock className="h-4 w-4" aria-hidden="true" />
               COMING UP SOON
             </div>
-          ) : issue.stripeBuyButton && !isPurchased ? (
-            <StripeBuyButton
-              buyButtonId={issue.stripeBuyButton.buyButtonId}
-              publishableKey={issue.stripeBuyButton.publishableKey}
-              className="min-h-[44px]"
-            />
           ) : (
             <button
               type="button"
