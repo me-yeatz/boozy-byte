@@ -459,6 +459,10 @@ export const COMIC_CATALOG: ComicIssue[] = [
     coverCharacterId: 'zephyr',
     coverImage: ED03_COVER_IMAGE,
     pdfFilename: 'ed03-hantu-mumia.pdf',
+    stripeBuyButton: {
+      buyButtonId: 'buy_btn_1UjsEmFO0H1D9ck9F2Ztmhpf',
+      publishableKey: 'pk_live_51UjabOFO0H1D9ck9F1g7rVIrmvyma2wYMjT3pKD9eM0OwNdf44x7zmEFplSBINWfoUUzQp1oOmSBtV92SiKT7WNB00ZrSmBV8I',
+    },
     previewFreePages: ED03_FREE_PAGE_COUNT,
     previewPages: ED03_PREVIEW_PAGES,
     chapters: [
