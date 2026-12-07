@@ -7,6 +7,7 @@ import {
   STORY_CHAPTERS,
   VOLUME_1_STORY_SYNOPSIS,
 } from '../data/comicData';
+import { useLanguage } from '../i18n';
 
 interface StorySectionProps {
   onSelectCharacter: (characterId: string) => void;
@@ -14,16 +15,18 @@ interface StorySectionProps {
 }
 
 export default function StorySection({ onSelectCharacter, onShopIssue }: StorySectionProps) {
+  const { t } = useLanguage();
+
   return (
     <section id="story" className="border-b border-slate-800/80 bg-[#090E18] py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="font-mono text-xs font-medium text-[#4ADE00]">
-              The Story · Volume 1 Narrative Arc
+              {t('story.eyebrow')}
             </p>
             <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              Where wandering flames meet encrypted silence
+              {t('story.title')}
             </h2>
             <p className="mt-3 text-base leading-relaxed text-slate-300">
               {VOLUME_1_STORY_SYNOPSIS}
@@ -35,7 +38,7 @@ export default function StorySection({ onSelectCharacter, onShopIssue }: StorySe
             onClick={onShopIssue}
             className="comic-cta-cyan inline-flex min-h-[42px] items-center justify-center rounded-lg px-5 py-2.5 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer self-start md:self-auto"
           >
-            Read in PDF Editions
+            {t('story.cta')}
           </button>
         </div>
 

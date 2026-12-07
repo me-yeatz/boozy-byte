@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CalendarDays, Menu, ShoppingBag, X } from 'lucide-react';
+import { LANGUAGES, useLanguage, type TranslationKey } from '../i18n';
 
 interface NavbarProps {
   cartCount: number;
@@ -9,12 +10,12 @@ interface NavbarProps {
   onNavigate: (sectionId: string) => void;
 }
 
-const NAV_LINKS = [
-  { label: 'Home', target: 'home' },
-  { label: 'The Story', target: 'story' },
-  { label: 'Characters', target: 'characters' },
-  { label: 'Store', target: 'store' },
-  { label: 'About Us', target: 'about' },
+const NAV_LINKS: { key: TranslationKey; target: string }[] = [
+  { key: 'nav.home', target: 'home' },
+  { key: 'nav.story', target: 'story' },
+  { key: 'nav.characters', target: 'characters' },
+  { key: 'nav.store', target: 'store' },
+  { key: 'nav.about', target: 'about' },
 ];
 
 export default function Navbar({
@@ -24,6 +25,7 @@ export default function Navbar({
   onOpenCart,
   onNavigate,
 }: NavbarProps) {
+  const { language, setLanguage, toggleLanguage, t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleNavClick = (target: string) => {
@@ -58,23 +60,45 @@ export default function Navbar({
               }}
               className="text-sm font-medium text-slate-300 transition-colors hover:text-white hover:underline hover:decoration-[#00D4FF] hover:underline-offset-8 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00D4FF]"
             >
-              {link.label}
+              {t(link.key)}
             </a>
           ))}
         </nav>
 
-        {/* Zone 3: daily visits pill + primary action + mobile menu toggle */}
+        {/* Zone 3: language toggle + daily visits pill + primary action + mobile menu toggle */}
         <div className="flex items-center gap-2.5 shrink-0">
+          <div
+            role="group"
+            aria-label="Language"
+            className="inline-flex items-center rounded-lg border border-slate-800 bg-[#0F1726] p-0.5"
+          >
+            {LANGUAGES.map((lang) => (
+              <button
+                key={lang.id}
+                type="button"
+                onClick={() => setLanguage(lang.id)}
+                aria-pressed={language === lang.id}
+                className={`min-h-[30px] rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                  language === lang.id
+                    ? 'bg-[#00D4FF] text-[#041019]'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                {lang.label}
+              </button>
+            ))}
+          </div>
+
           {typeof todayViews === 'number' && (
             <button
               type="button"
               onClick={() => handleNavClick('visitor-stats')}
-              title="View daily visitor log"
+              title={t('nav.openMenu')}
               className="hidden sm:inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0F1726] px-3 py-1.5 font-mono text-[11px] font-semibold text-slate-300 transition-colors hover:border-[#00D4FF]/60 hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
             >
               <CalendarDays className="h-3.5 w-3.5 text-[#00D4FF]" aria-hidden="true" />
               <span className="tabular-nums text-white">{todayViews}</span>
-              <span className="text-slate-400">today</span>
+              <span className="text-slate-400">{t('nav.today')}</span>
             </button>
           )}
 
@@ -86,16 +110,16 @@ export default function Navbar({
             <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               {cartCount > 0
-                ? `Checkout (${cartCount})`
+                ? `${t('nav.checkout')} (${cartCount})`
                 : hasDownloads
-                  ? 'Downloads'
-                  : 'Cart (0)'}
+                  ? t('nav.downloads')
+                  : t('nav.cart')}
             </span>
           </button>
 
           <button
             type="button"
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={mobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-[#0F1726] text-slate-200 hover:border-slate-700 hover:text-white md:hidden cursor-pointer"
@@ -122,7 +146,7 @@ export default function Navbar({
                 }}
                 className="flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-slate-200 hover:bg-slate-800/70 hover:text-white"
               >
-                {link.label}
+                {t(link.key)}
               </a>
             ))}
           </div>

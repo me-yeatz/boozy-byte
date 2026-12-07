@@ -6,12 +6,14 @@ import CartCheckoutDrawer, {
 } from './components/CartCheckoutDrawer';
 import CharacterSheetModal from './components/CharacterSheetModal';
 import CharactersSection from './components/CharactersSection';
+import ColouringEditionSection from './components/ColouringEditionSection';
 import HeroSection from './components/HeroSection';
 import IssuePreviewModal from './components/IssuePreviewModal';
 import Navbar from './components/Navbar';
 import StoreSection, { type StoreFilter } from './components/StoreSection';
 import StorySection from './components/StorySection';
 import VisitorBadge from './components/VisitorBadge';
+import { useLanguage } from './i18n';
 import { useVisitorStats } from './hooks/useVisitorStats';
 import {
   CHARACTERS,
@@ -21,6 +23,7 @@ import {
 } from './data/comicData';
 
 export default function App() {
+  const { t } = useLanguage();
   const [catalog, setCatalog] = useState<ComicIssue[]>(COMIC_CATALOG);
   const [selectedCharacterId, setSelectedCharacterId] = useState<string>(CHARACTERS[0].id);
   const [inspectedCharacter, setInspectedCharacter] = useState<CharacterProfile | null>(null);
@@ -184,9 +187,10 @@ export default function App() {
           }}
         />
 
+        <ColouringEditionSection onShopIssue={() => scrollToSection('store')} />
+
         <AboutSection onOpenStore={() => scrollToSection('store')} />
       </main>
-
       <footer className="border-t border-slate-800/90 bg-[#05080E] py-10">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
           <div>
@@ -208,7 +212,7 @@ export default function App() {
               }}
               className="hover:text-white"
             >
-              Home
+              {t('nav.home')}
             </a>
             <a
               href="#story"
@@ -218,7 +222,7 @@ export default function App() {
               }}
               className="hover:text-white"
             >
-              The Story
+              {t('nav.story')}
             </a>
             <a
               href="#characters"
@@ -228,7 +232,7 @@ export default function App() {
               }}
               className="hover:text-white"
             >
-              Characters
+              {t('nav.characters')}
             </a>
             <a
               href="#store"
@@ -238,7 +242,7 @@ export default function App() {
               }}
               className="hover:text-white"
             >
-              Store
+              {t('nav.store')}
             </a>
             <a
               href="#about"
@@ -248,7 +252,7 @@ export default function App() {
               }}
               className="hover:text-white"
             >
-              About Us
+              {t('nav.about')}
             </a>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Clock, Maximize2, ShoppingBag, Smartphone } from 'lucide-react';
 import { CHARACTERS, formatPrice, type CharacterProfile } from '../data/comicData';
+import { useLanguage } from '../i18n';
 
 interface CharactersSectionProps {
   selectedId: string;
@@ -16,6 +17,7 @@ export default function CharactersSection({
   onShopCharacter,
 }: CharactersSectionProps) {
   const [imageErrorMap, setImageErrorMap] = useState<Record<string, boolean>>({});
+  const { t } = useLanguage();
   const active = CHARACTERS.find((c) => c.id === selectedId) || CHARACTERS[0];
 
   const handleImageError = (id: string) => {
@@ -27,14 +29,13 @@ export default function CharactersSection({
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl">
           <p className="font-mono text-xs font-medium text-[#00D4FF]">
-            Character Details &amp; Background · Cast of 06 Spirits
+            {t('characters.eyebrow')}
           </p>
           <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            Every spirit carries a flame and a secret
+            {t('characters.title')}
           </h2>
           <p className="mt-3 text-base leading-relaxed text-slate-300">
-            Select any of the six core characters below to inspect their official turnaround
-            production sheet, combat props, elemental affinity, and background lore.
+            {t('characters.body')}
           </p>
         </div>
 
@@ -130,7 +131,7 @@ export default function CharactersSection({
                   className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-slate-700 bg-[#070B12] px-3.5 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-[#00D4FF] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Maximize2 className="h-3.5 w-3.5 text-[#00D4FF]" aria-hidden="true" />
-                  <span>Inspect Full Sheet</span>
+                  <span>{t('characters.inspect')}</span>
                 </button>
               </div>
             </div>
@@ -194,7 +195,7 @@ export default function CharactersSection({
                   className="comic-cta-green inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 py-2.5 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Shop Issues Featuring {active.name}</span>
+                  <span>{t('characters.shopFeaturing', { name: active.name })}</span>
                 </button>
               </div>
 

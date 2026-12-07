@@ -1,5 +1,6 @@
 import { BookOpen, Check, ChevronDown, Clock, Download, Plus, ShoppingBag } from 'lucide-react';
 import { CHARACTERS, formatPrice, getIssueAvailability, type ComicIssue } from '../data/comicData';
+import { useLanguage } from '../i18n';
 import StripeBuyButton from './StripeBuyButton';
 
 export type StoreFilter = 'all' | 'issues' | 'bundles';
@@ -33,6 +34,8 @@ export default function StoreSection({
   onPreviewIssue,
   onOpenVault,
 }: StoreSectionProps) {
+  const { t } = useLanguage();
+
   const activeFilterCharacter = characterFilterId
     ? CHARACTERS.find((c) => c.id === characterFilterId)
     : null;
@@ -53,10 +56,10 @@ export default function StoreSection({
             <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 sm:px-6">
               <div className="min-w-0">
                 <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#4ADE00] uppercase">
-                  How to Purchase
+                  {t('store.howTo')}
                 </p>
                 <p className="mt-1 font-display text-lg font-extrabold text-white sm:text-xl">
-                  Secure PDF checkout, step by step
+                  {t('store.howToTitle')}
                 </p>
               </div>
               <span
@@ -71,39 +74,35 @@ export default function StoreSection({
               <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 <li className="rounded-xl border border-slate-800 bg-[#070B12] p-5">
                   <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#00D4FF] uppercase">
-                    Step 01 · Preview
+                    {t('store.stepPreview')}
                   </p>
-                  <p className="mt-2 text-sm font-semibold text-white">Read the first 2 pages free</p>
+                  <p className="mt-2 text-sm font-semibold text-white">{t('store.stepPreview')}</p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                    Every edition opens with two readable pages. Pages 3+ are locked until checkout.
+                    {t('store.stepPreviewBody')}
                   </p>
                 </li>
                 <li className="rounded-xl border border-slate-800 bg-[#070B12] p-5">
                   <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#4ADE00] uppercase">
-                    Step 02 · Checkout
+                    {t('store.stepCheckout')}
                   </p>
-                  <p className="mt-2 text-sm font-semibold text-white">Complete Stripe checkout</p>
+                  <p className="mt-2 text-sm font-semibold text-white">{t('store.stepCheckout')}</p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                    Available editions pay securely through the embedded Stripe checkout button. It
-                    unlocks a cryptographically signed download link for your DRM-free PDF.
+                    {t('store.stepCheckoutBody')}
                   </p>
                 </li>
                 <li className="rounded-xl border border-slate-800 bg-[#070B12] p-5">
                   <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#F472B6] uppercase">
-                    Step 03 · Download
+                    {t('store.stepDownload')}
                   </p>
-                  <p className="mt-2 text-sm font-semibold text-white">Grab your PDF</p>
+                  <p className="mt-2 text-sm font-semibold text-white">{t('store.stepDownload')}</p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                    Your secure download link is issued after payment. Links expire after 24 hours and
-                    cap at 10 downloads per edition.
+                    {t('store.stepDownloadBody')}
                   </p>
                 </li>
               </ol>
 
               <p className="mt-5 text-xs leading-relaxed text-slate-400">
-                Editions marked <span className="font-semibold text-[#FFB020]">COMING UP SOON</span>{' '}
-                are in preparation and not open for purchase yet. When an edition is available, its
-                checkout button activates on this page.
+                {t('store.comingSoonNote', { comingSoon: t('store.comingUpSoon') })}
               </p>
             </div>
           </details>
@@ -115,14 +114,13 @@ export default function StoreSection({
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="font-mono text-xs font-medium text-[#4ADE00]">
-              PDF Comic Store · Instant Encrypted Delivery
+              {t('store.eyebrow')}
             </p>
             <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              Collect Volume 1 in high-res DRM-free PDF
+              {t('store.title')}
             </h2>
             <p className="mt-3 text-base leading-relaxed text-slate-300">
-              Preview 2 free pages or purchase any edition directly. Every checkout unlocks a
-              secure, signed download link for your DRM-free PDF edition.
+              {t('store.body')}
             </p>
           </div>
 
@@ -192,11 +190,9 @@ export default function StoreSection({
         {filteredIssues.length === 0 ? (
           <div className="mt-8 flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-[#070B12] px-6 py-14 text-center">
             <p className="font-display text-lg font-bold text-white">
-              No editions match the active filters
+              {t('store.noMatchTitle')}
             </p>
-            <p className="mt-1 text-xs text-slate-400">
-              Try switching back to All Editions or clearing the character filter.
-            </p>
+            <p className="mt-1 text-xs text-slate-400">{t('store.noMatchBody')}</p>
             <button
               type="button"
               onClick={() => {
@@ -205,7 +201,7 @@ export default function StoreSection({
               }}
               className="comic-cta-cyan mt-5 inline-flex min-h-[40px] items-center rounded-lg px-4 py-2 text-xs font-bold cursor-pointer"
             >
-              Show All Editions
+              {t('store.showAll')}
             </button>
           </div>
         ) : (
@@ -259,7 +255,7 @@ export default function StoreSection({
                             className={`h-1.5 w-1.5 rounded-full ${isAvailable ? 'bg-[#4ADE00]' : 'bg-[#FFB020]'}`}
                             aria-hidden="true"
                           />
-                          {isAvailable ? 'NOW AVAILABLE' : 'COMING UP SOON'}
+                          {isAvailable ? t('store.nowAvailable') : t('store.comingUpSoon')}
                         </span>
                       </div>
                       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 sm:p-5">
@@ -327,7 +323,7 @@ export default function StoreSection({
                       >
                         <BookOpen className="h-3.5 w-3.5 text-[#00D4FF]" aria-hidden="true" />
                         <span>
-                          {freeReviewPages > 0 ? `Read ${freeReviewPages} Pages` : 'Preview'}
+                          {freeReviewPages > 0 ? t('store.readFreePages', { count: freeReviewPages }) : t('store.preview')}
                         </span>
                       </button>
 
@@ -346,7 +342,7 @@ export default function StoreSection({
                           aria-label={`${issue.issueNumber} is coming up soon`}
                         >
                           <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          <span>COMING UP SOON</span>
+                          <span>{t('store.comingUpSoon')}</span>
                         </div>
                       ) : issue.stripeBuyButton ? (
                         <StripeBuyButton
@@ -362,7 +358,9 @@ export default function StoreSection({
                           className="comic-cta-green inline-flex min-h-[42px] items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold whitespace-nowrap shrink-0 no-underline"
                         >
                           <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          <span>Buy Now · {formatPrice(issue.priceCents)}</span>
+                          <span>
+                            {t('store.buyNow')} · {formatPrice(issue.priceCents)}
+                          </span>
                         </a>
                       ) : (
                         <>
@@ -380,7 +378,9 @@ export default function StoreSection({
                             ) : (
                               <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             )}
-                            <span>{inCart ? 'In Cart' : 'Add to Cart'}</span>
+                            <span>
+                              {inCart ? t('store.inCart') : t('store.addToCart')}
+                            </span>
                           </button>
 
                           <button
@@ -389,7 +389,7 @@ export default function StoreSection({
                             className="comic-cta-green inline-flex min-h-[42px] items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>Purchase</span>
+                            <span>{t('store.purchase')}</span>
                           </button>
                         </>
                       )}

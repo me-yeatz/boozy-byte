@@ -8,6 +8,7 @@ import {
   LOGO_PATH,
   formatPrice,
 } from '../data/comicData';
+import { useLanguage } from '../i18n';
 
 interface HeroSectionProps {
   onShopClick: () => void;
@@ -20,6 +21,7 @@ export default function HeroSection({
   onCharactersClick,
   onSelectCharacter,
 }: HeroSectionProps) {
+  const { t } = useLanguage();
   const [logoFailed, setLogoFailed] = useState(false);
   const featuredEdition = COMIC_CATALOG.find((issue) => issue.id === 'issue-01');
 
@@ -70,17 +72,15 @@ export default function HeroSection({
           </div>
 
           <p className="mb-3 font-mono text-xs font-medium tracking-wider text-[#00D4FF]">
-            Volume 1 Digital Comic Series · 6 Spirits · DRM-Free PDF Editions
+            {t('hero.eyebrow')}
           </p>
 
           <h1 className="font-display text-[clamp(2.25rem,4vw,3.5rem)] font-extrabold leading-[1.08] tracking-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.65)]">
-            Two lost flames. Six spirits. One encrypted realm.
+            {t('hero.title')}
           </h1>
 
           <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-200 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
-            Follow Boozy, the wandering blue spirit, and Byte, the analytical green reaper,
-            across misty torii gates and starlit sanctuaries. Own crisp 300 DPI digital PDF
-            issues with instant, cryptographically signed downloads.
+            {t('hero.body')}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -89,7 +89,7 @@ export default function HeroSection({
               onClick={onShopClick}
               className="comic-cta-green inline-flex min-h-[46px] items-center gap-2 rounded-lg px-6 py-3 text-sm font-bold whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span>Shop PDF Comics</span>
+              <span>{t('hero.shopCta')}</span>
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
 
@@ -99,21 +99,18 @@ export default function HeroSection({
               className="inline-flex min-h-[46px] items-center gap-2 rounded-lg border-2 border-slate-500/70 bg-[#0F1726]/80 px-5 py-3 text-sm font-semibold text-slate-100 backdrop-blur-sm transition-colors hover:border-[#00D4FF] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
             >
               <BookOpen className="h-4 w-4 text-[#00D4FF]" aria-hidden="true" />
-              <span>Meet All 6 Characters</span>
+              <span>{t('hero.charactersCta')}</span>
             </button>
           </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-300">
             <span className="inline-flex items-center gap-1.5 font-medium text-[#4ADE00]">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              Instant signed PDF delivery
+              {t('hero.instant')}
             </span>
             {featuredEdition && (
               <span className="font-mono">
-                {featuredEdition.issueNumber} · {featuredEdition.pages} pages ·{' '}
-                <strong className="text-white">
-                  {formatPrice(featuredEdition.priceCents)}
-                </strong>
+                {t('hero.edition')}
               </span>
             )}
           </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, ChevronLeft, ChevronRight, Clock, Download, Lock, ShoppingBag, X } from 'lucide-react';
 import { formatPrice, getIssueAvailability, type ComicIssue } from '../data/comicData';
+import { useLanguage } from '../i18n';
 import StripeBuyButton from './StripeBuyButton';
 
 const MAX_FREE_PREVIEW_PAGES = 2;
@@ -22,6 +23,7 @@ export default function IssuePreviewModal({
   onPurchase,
   onOpenVault,
 }: IssuePreviewModalProps) {
+  const { t } = useLanguage();
   const [readerIndex, setReaderIndex] = useState<number | null>(null);
 
   const rawPages = issue?.previewPages ?? null;
@@ -94,16 +96,16 @@ export default function IssuePreviewModal({
 
     const panelWidthClass = pages ? 'max-w-5xl' : 'max-w-2xl';
   const footerLabel = isPurchased
-    ? 'Download PDF in Vault'
+    ? `${t('modal.downloadPdf')} in Vault`
     : !isAvailable
-      ? 'Coming Up Soon'
+      ? t('modal.comingSoon')
       : issue.purchaseUrl
-        ? `Buy Securely with Stripe · ${formatPrice(issue.priceCents)}`
+        ? `${t('modal.buySecurely')} · ${formatPrice(issue.priceCents)}`
         : isInCart
-          ? 'Proceed to Checkout'
+          ? t('nav.checkout')
           : pages
-            ? `Purchase Full PDF · ${formatPrice(issue.priceCents)}`
-            : `Add PDF to Cart · ${formatPrice(issue.priceCents)}`;
+            ? `${t('modal.purchase')} · ${formatPrice(issue.priceCents)}`
+            : `${t('modal.addToCart')} · ${formatPrice(issue.priceCents)}`;
 
   return (
     <div
@@ -134,7 +136,7 @@ export default function IssuePreviewModal({
               >
                 {issue.issueNumber}
                 {currentPage
-                  ? ` · Page ${currentPage.pageNumber} of ${issue.pages} (2-Page Free Preview)`
+                  ? ` · Page ${currentPage.pageNumber} of ${issue.pages} · ${t('modal.freePages', { count: freePageCount })}`
                   : pages
                     ? ` · ${freePageCount} of ${issue.pages} pages free`
                     : ' · Sample Script Excerpt'}
@@ -151,7 +153,7 @@ export default function IssuePreviewModal({
 
           <button
             type="button"
-            aria-label="Close issue preview"
+            aria-label={t('modal.close')}
             onClick={onClose}
             className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-[#070B12] text-slate-200 hover:border-white hover:text-white cursor-pointer"
           >
@@ -171,9 +173,8 @@ export default function IssuePreviewModal({
                   className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-700 bg-[#070B12] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-500 hover:text-white cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  All pages
+                  {t('modal.allPages')}
                 </button>
-
                 <div role="tablist" aria-label="Free preview pages" className="flex items-center gap-2">
                   {freePages.map((page, index) => {
                     const active = index === readerIndex;
@@ -228,7 +229,7 @@ export default function IssuePreviewModal({
                   className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-700 bg-[#0F1726] px-4 py-2 text-xs font-semibold text-slate-200 hover:border-slate-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  Previous
+                  {t('modal.previous')}
                 </button>
 
                 {readerIndex !== null && readerIndex < freePageCount - 1 ? (
@@ -241,7 +242,7 @@ export default function IssuePreviewModal({
                     }
                     className="comic-cta-cyan inline-flex min-h-[42px] items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold cursor-pointer"
                   >
-                    Next free page
+                    {t('modal.nextFree')}
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 ) : (
@@ -256,8 +257,8 @@ export default function IssuePreviewModal({
                       <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
                     {isPurchased
-                      ? 'Download Full PDF'
-                      : `Unlock pages ${freePageCount + 1}–${issue.pages}`}
+                      ? t('modal.downloadPdf')
+                      : `${t('modal.unlock')} ${freePageCount + 1}–${issue.pages}`}
                   </button>
                 )}
               </div>
@@ -282,7 +283,7 @@ export default function IssuePreviewModal({
                   className="comic-cta-cyan inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-bold whitespace-nowrap cursor-pointer"
                 >
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
-                  Read {freePageCount} Free Pages
+                  {t('modal.freePages', { count: freePageCount })}
                 </button>
               </div>
 
@@ -312,7 +313,15 @@ export default function IssuePreviewModal({
                           PAGE {page.pageNumber}
                         </span>
                         <span className={`text-[10px] font-semibold opacity-0 transition-opacity group-hover:opacity-100 ${!isPurchased && !isAvailable ? 'text-[#FFB020]' : 'text-[#4ADE00]'}`}>
-                          {isPurchased ? 'Download PDF' : !isAvailable ? 'Coming up soon' : issue.stripeBuyButton ? 'Buy below' : issue.purchaseUrl ? 'Buy securely' : 'Click to unlock'}
+                          {isPurchased ? (
+                            t('modal.downloadPdf')
+                          ) : !isAvailable
+                            ? t('modal.comingSoon')
+                            : issue.stripeBuyButton
+                              ? t('store.buyNow')
+                              : issue.purchaseUrl
+                                ? t('modal.buySecurely')
+                                : t('modal.unlock')}
                         </span>
                       </div>
                     </button>
