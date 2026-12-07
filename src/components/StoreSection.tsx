@@ -289,7 +289,9 @@ export default function StoreSection({
                         <span>Starring {featuredNames}</span>
                       </div>
 
-                      <p className="mt-3 text-sm leading-relaxed text-slate-300">{issue.synopsis}</p>
+                      <p className="mt-3 text-sm leading-relaxed text-slate-300 whitespace-pre-line">
+                        {issue.synopsis}
+                      </p>
 
                       <ul className="mt-4 space-y-1.5 border-t border-slate-800/80 pt-4 text-xs text-slate-300">
                         {issue.highlights.map((point) => (
