@@ -25,8 +25,30 @@ export default function CharactersSection({
   };
 
   return (
-    <section id="characters" className="border-b border-slate-800/80 py-16 sm:py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+    <section
+      id="characters"
+      className="relative overflow-hidden border-b border-slate-800/80 py-16 sm:py-20"
+    >
+      {/* Large ghosted cutouts behind the section */}
+      <div className="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden="true">
+        <img
+          src="/characters/wisp.webp"
+          alt=""
+          className="absolute -left-16 top-6 h-80 w-auto opacity-[0.08] blur-[1px]"
+        />
+        <img
+          src="/characters/byte.webp"
+          alt=""
+          className="absolute -right-20 top-0 h-[22rem] w-auto opacity-[0.08] blur-[1px]"
+        />
+        <img
+          src="/characters/vex.webp"
+          alt=""
+          className="absolute -right-24 bottom-4 h-80 w-auto opacity-[0.07] blur-[1px]"
+        />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl">
           <p className="font-mono text-xs font-medium text-[#00D4FF]">
             {t('characters.eyebrow')}
@@ -37,6 +59,44 @@ export default function CharactersSection({
           <p className="mt-3 text-base leading-relaxed text-slate-300">
             {t('characters.body')}
           </p>
+        </div>
+
+        {/* Transparent full-colour character lineup */}
+        <div className="mt-10 grid grid-cols-3 gap-3 sm:grid-cols-6 sm:gap-5">
+          {CHARACTERS.map((char) => {
+            const isSelected = char.id === active.id;
+            return (
+              <button
+                key={char.id}
+                type="button"
+                onClick={() => onSelectCharacter(char.id)}
+                aria-label={`${char.name} — ${char.title}`}
+                className={`group relative flex flex-col items-center justify-end overflow-hidden rounded-xl border px-2 pb-3 pt-4 transition-all cursor-pointer ${
+                  isSelected
+                    ? 'border-[#00D4FF]/60 bg-[#121D30] shadow-[0_0_24px_rgba(0,212,255,0.12)]'
+                    : 'border-slate-800 bg-[#0B111E]/80 hover:border-slate-600'
+                }`}
+              >
+                <span
+                  className="pointer-events-none absolute bottom-10 h-20 w-20 rounded-full opacity-25 blur-2xl"
+                  style={{ backgroundColor: char.accentHex }}
+                  aria-hidden="true"
+                />
+                <img
+                  src={`/characters/${char.id}.webp`}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="relative h-28 w-full object-contain object-bottom transition-transform duration-300 group-hover:scale-110 sm:h-32"
+                />
+                <span className="relative mt-2 w-full truncate text-center font-display text-xs font-bold text-white">
+                  {char.name}
+                </span>
+                <span className="relative w-full truncate text-center font-mono text-[9px] uppercase tracking-wider text-slate-400">
+                  {char.title}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* 6-Character Roster Selector Strip */}
