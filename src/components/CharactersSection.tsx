@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Maximize2, ShoppingBag } from 'lucide-react';
-import { CHARACTERS, type CharacterProfile } from '../data/comicData';
+import { Clock, Maximize2, ShoppingBag, Smartphone } from 'lucide-react';
+import { CHARACTERS, formatPrice, type CharacterProfile } from '../data/comicData';
 
 interface CharactersSectionProps {
   selectedId: string;
@@ -197,6 +197,64 @@ export default function CharactersSection({
                   <span>Shop Issues Featuring {active.name}</span>
                 </button>
               </div>
+
+              {active.id === 'boozy' && (
+                <div className="mt-8 border-t border-slate-800 pt-6">
+                  <p className="font-mono text-[11px] font-medium tracking-wider text-[#FFB020] uppercase">
+                    Character Collectible
+                  </p>
+                  <div className="relative mt-3 overflow-hidden rounded-xl border border-slate-800 bg-[#0B1220]">
+                    <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+                      <div className="relative mx-auto w-full max-w-[180px] shrink-0 overflow-hidden rounded-lg border border-slate-700 bg-[#070B12] sm:mx-0">
+                        <img
+                          src="/products/boozy-mobile-wallpaper-preview.webp"
+                          alt="Boozy mobile wallpaper preview"
+                          loading="lazy"
+                          decoding="async"
+                          className="aspect-square w-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#070B12]/70 via-transparent to-transparent" />
+                        <div className="absolute left-2 top-2">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[#FFB020]/60 bg-[#1A1205]/90 px-2 py-1 font-mono text-[9px] font-bold tracking-[0.12em] text-[#FFB020] uppercase shadow-[0_6px_18px_rgba(0,0,0,0.35)]">
+                            <Clock className="h-2.5 w-2.5" aria-hidden="true" />
+                            Coming Up Soon
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <p className="flex items-center gap-2 font-display text-lg font-bold text-white">
+                              <Smartphone className="h-4 w-4 text-[#00D4FF]" aria-hidden="true" />
+                              Boozy Mobile Wallpaper
+                            </p>
+                            <p className="mt-1 text-sm leading-relaxed text-slate-400">
+                              A phone wallpaper featuring Boozy — made for fans who want the blue flame on their lock screen.
+                            </p>
+                          </div>
+                          <span className="shrink-0 font-mono text-lg font-bold tabular-nums text-white">
+                            {formatPrice(90)}
+                          </span>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap items-center gap-3">
+                          <div
+                            className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#FFB020]/45 bg-[#FFB020]/10 px-4 py-2 text-xs font-bold tracking-wide text-[#FFB020]"
+                            aria-label="Boozy mobile wallpaper coming up soon"
+                          >
+                            <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>COMING UP SOON</span>
+                          </div>
+                          <span className="text-[11px] text-slate-500">
+                            Digital download · Mobile wallpaper
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
