@@ -1,5 +1,6 @@
 import { BookOpen, Check, Clock, Download, Plus, ShoppingBag } from 'lucide-react';
 import { CHARACTERS, formatPrice, getIssueAvailability, type ComicIssue } from '../data/comicData';
+import StripeBuyButton from './StripeBuyButton';
 
 export type StoreFilter = 'all' | 'issues' | 'bundles';
 
@@ -282,6 +283,12 @@ export default function StoreSection({
                           <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span>COMING UP SOON</span>
                         </div>
+                      ) : issue.stripeBuyButton ? (
+                        <StripeBuyButton
+                          buyButtonId={issue.stripeBuyButton.buyButtonId}
+                          publishableKey={issue.stripeBuyButton.publishableKey}
+                          className="min-h-[42px]"
+                        />
                       ) : issue.purchaseUrl ? (
                         <a
                           href={issue.purchaseUrl}

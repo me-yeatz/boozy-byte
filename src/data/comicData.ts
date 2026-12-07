@@ -43,8 +43,13 @@ export interface ComicIssue {
   coverCharacterId: string;
   coverImage?: string;
   pdfFilename?: string;
-  /** Standard checkout URL (e.g. Stripe Payment Link / Buy Button link). */
+  /** Standard checkout URL (e.g. Stripe Payment Link). */
   purchaseUrl?: string;
+  /** Stripe embedded buy button (standard checkout). */
+  stripeBuyButton?: {
+    buyButtonId: string;
+    publishableKey: string;
+  };
   previewFreePages?: number;
   previewPages?: PreviewPage[];
   chapters: {
@@ -54,8 +59,8 @@ export interface ComicIssue {
   }[];
 }
 
-export function getIssueAvailability(issue: Pick<ComicIssue, 'purchaseUrl'>) {
-  return issue.purchaseUrl ? 'available' : 'coming-soon';
+export function getIssueAvailability(issue: Pick<ComicIssue, 'purchaseUrl' | 'stripeBuyButton'>) {
+  return issue.purchaseUrl || issue.stripeBuyButton ? 'available' : 'coming-soon';
 }
 
 export interface StoryChapter {
@@ -312,7 +317,10 @@ export const COMIC_CATALOG: ComicIssue[] = [
     coverCharacterId: 'boozy',
     coverImage: ED00_COVER_IMAGE,
     pdfFilename: 'ed00-boozy-and-byte.pdf',
-    // purchaseUrl: 'PASTE_ED00_STANDARD_CHECKOUT_LINK_HERE',
+    stripeBuyButton: {
+      buyButtonId: 'buy_btn_1UjrQJFO0H1D9ck9T4qaqc9v',
+      publishableKey: 'pk_live_51UjabOFO0H1D9ck9F1g7rVIrmvyma2wYMjT3pKD9eM0OwNdf44x7zmEFplSBINWfoUUzQp1oOmSBtV92SiKT7WNB00ZrSmBV8I',
+    },
     previewFreePages: ED00_FREE_PAGE_COUNT,
     previewPages: ED00_PREVIEW_PAGES,
     chapters: [
