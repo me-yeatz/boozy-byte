@@ -113,7 +113,7 @@ export const ms: Record<TranslationKey, string> = {
   'nav.home': 'Rumah',
   'nav.story': 'Kisah',
   'nav.characters': 'Watak',
-  'nav.store': 'Toko',
+  'nav.store': 'Kedai Online',
   'nav.about': 'Tentang Kami',
   'nav.cart': 'Keranjang (0)',
   'nav.checkout': 'Bayar',
