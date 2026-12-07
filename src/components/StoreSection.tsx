@@ -276,7 +276,7 @@ export default function StoreSection({
                     {/* Card Body */}
                     <div className="p-5 sm:p-6">
                       <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-400">
-                        <span>{issue.pages} Pages</span>
+                        <span>{issue.pages > 0 ? `${issue.pages} Pages` : 'Pages TBA'}</span>
                         <span aria-hidden="true">·</span>
                         <span>{issue.fileSizeMb} PDF</span>
                         {issue.language && (
