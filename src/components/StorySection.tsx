@@ -5,7 +5,6 @@ import {
   AETHELGARD_MAP_SRCSET,
   CHARACTERS,
   STORY_CHAPTERS,
-  VOLUME_1_STORY_SYNOPSIS,
 } from '../data/comicData';
 import { useLanguage } from '../i18n';
 
@@ -28,8 +27,8 @@ export default function StorySection({ onSelectCharacter, onShopIssue }: StorySe
             <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               {t('story.title')}
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-300">
-              {VOLUME_1_STORY_SYNOPSIS}
+            <p className="mt-3 text-base leading-relaxed text-slate-300 whitespace-pre-line">
+              {t('story.synopsis')}
             </p>
           </div>
 

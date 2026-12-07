@@ -30,6 +30,8 @@ export const en = {
   'story.eyebrow': 'The Story · Volume 1 Narrative Arc',
   'story.title': 'Where wandering flames meet encrypted silence',
   'story.cta': 'Read in PDF Editions',
+  'story.synopsis':
+    "Volume 1 is the complete Boozy & Byte saga - a six-spirit odyssey told across 176 full-color pages of Bahasa Melayu storytelling. When Boozy, a wandering blue flame, and Byte, an analytical reaper, collide at the Mist River Boundary, they fall into a forgotten memory fracture and the Lantern Archive. Their fragile alliance pulls Zephyr and Bloom into the Blossoming Shrine, then into the Moon Archive, where the cracking Ember Veil threatens to unravel the boundary between life and memory. At the heart of the mystery, Vex forces all six spirits to confront the truth behind their forgotten origin, and Boozy's blue flame ignites a new dawn. Friendship, memory, and the encrypted silence of Aethelgard - Volume 1 is the beginning of forever.",
   'story.fiveHeroes':
     'In the midst of this wonder, five little heroes are destined to meet in the Village of Five Heroes, the gathering place where the journeys of their lives begin to converge. They come not only from different tribes, but also from five unique regions that form the balance of Aethelgard:',
 
@@ -134,6 +136,8 @@ export const ms: Record<TranslationKey, string> = {
   'story.eyebrow': 'Kisah · Arco Cerita Volume 1',
   'story.title': 'Di mana nyalaan mengembara bertemu dengan kebisuan tersulit',
   'story.cta': 'Baca dalam Edisi PDF',
+  'story.synopsis':
+    'Jilid 1 merupakan keseluruhan saga Boozy & Byte, sebuah pengembaraan enam roh yang diceritakan merentasi 176 halaman berwarna penuh dalam Bahasa Melayu.\n\nApabila Boozy, nyalaan api biru yang mengembara tanpa arah, bertemu dengan Byte, seorang penuai roh yang bersifat analitikal, di Sempadan Sungai Kabus (Mist River Boundary), mereka secara tidak sengaja terperangkap dalam rekahan memori yang telah lama dilupakan serta Arkib Tanglung (Lantern Archive). Perikatan rapuh yang terjalin antara mereka membawa Zephyr dan Bloom ke Kuil Mekar (Blossoming Shrine), sebelum meneruskan perjalanan ke Arkib Bulan (Moon Archive), tempat di mana Ember Veil yang semakin retak mengancam untuk meruntuhkan sempadan antara kehidupan dan memori.\n\nDi tengah-tengah misteri yang semakin terungkai, Vex memaksa keenam-enam roh berhadapan dengan kebenaran tentang asal-usul mereka yang telah dilupakan. Saat rahsia terbesar terbongkar, nyalaan biru milik Boozy menjadi pencetus kepada sebuah fajar baharu.\n\nDipenuhi tema persahabatan, kenangan, pengorbanan dan rahsia terpendam di bumi Aethelgard, Boozy & Byte: Jilid 1 menandakan permulaan kepada sebuah kisah yang akan kekal untuk selama-lamanya.',
   'story.fiveHeroes':
     'Di tengah-tengah keajaiban ini, lima wira kecil telah ditakdirkan untuk bertemu di Desa Lima Wira, pusat pertemuan di mana perjalanan hidup mereka mula bersatu. Mereka bukan sahaja datang dari puak yang berbeza, tetapi juga dari lima wilayah unik yang membentuk keseimbangan Aethelgard:',
 

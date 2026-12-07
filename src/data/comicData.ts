@@ -87,9 +87,6 @@ export const AETHELGARD_MAP_ALT =
 export const AETHELGARD_LORE =
   'Sebuah negara ajaib Aethelgard, sebuah benua ajaib yang bukan sekadar hutan belantara, tetapi juga rumah kepada kerajaan purba, roh kuno, kuasa elemental, dan persahabatan yang luar biasa.';
 
-export const VOLUME_1_STORY_SYNOPSIS =
-  "Volume 1 is the complete Boozy & Byte saga - a six-spirit odyssey told across 176 full-color pages of Bahasa Melayu storytelling. When Boozy, a wandering blue flame, and Byte, an analytical reaper, collide at the Mist River Boundary, they fall into a forgotten memory fracture and the Lantern Archive. Their fragile alliance pulls Zephyr and Bloom into the Blossoming Shrine, then into the Moon Archive, where the cracking Ember Veil threatens to unravel the boundary between life and memory. At the heart of the mystery, Vex forces all six spirits to confront the truth behind their forgotten origin, and Boozy's blue flame ignites a new dawn. Friendship, memory, and the encrypted silence of Aethelgard - Volume 1 is the beginning of forever.";
-
 export const CHARACTERS: CharacterProfile[] = [
   {
     id: 'boozy',
