@@ -169,6 +169,47 @@ export default function HeroSection({
             <p className="font-mono text-2xl font-bold tabular-nums text-white">24h Link</p>
             <p className="mt-1 text-xs text-slate-300">HMAC-Signed Secure Download Vault</p>
           </div>
+
+          {/* Upcoming Edition 04 advertisement */}
+          <div className="mt-8 rounded-2xl border border-slate-800 bg-[#0B1220] p-5 sm:p-7">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#070B12] sm:w-40">
+                <img
+                  src="/previews/ed04/cover.webp"
+                  alt="Rahsia Disebalik Topeng Vex book cover"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover object-top"
+                />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#F43F5E] uppercase">
+                  Upcoming Edition · Edition 04
+                </p>
+                <h3 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+                  Rahsia Disebalik Topeng Vex
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                  The next Boozy &amp; Byte Malay edition uncovers the secret hidden behind Vex&apos;s
+                  mask. A brand-new Spirit Realm chapter is on the horizon.
+                </p>
+
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <span className="inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-[#F43F5E]/50 bg-[#F43F5E]/10 px-3.5 py-2 text-xs font-bold tracking-wide text-[#F43F5E]">
+                    <span className="h-2 w-2 rounded-full bg-[#F43F5E]" aria-hidden="true" />
+                    COMING SOON
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onShopClick?.()}
+                    className="comic-cta-cyan inline-flex min-h-[40px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold cursor-pointer"
+                  >
+                    Read in PDF Editions
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

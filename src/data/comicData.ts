@@ -297,6 +297,11 @@ export const ED03_PREVIEW_PAGES: PreviewPage[] = buildPreviewPages(
   ED03_FREE_PAGE_COUNT
 );
 
+export const ED04_PAGE_COUNT = 0;
+export const ED04_FREE_PAGE_COUNT = 0;
+export const ED04_COVER_IMAGE = '/previews/ed04/cover.webp';
+export const ED04_PREVIEW_PAGES: PreviewPage[] = [];
+
 export const COMIC_CATALOG: ComicIssue[] = [
   {
     id: 'issue-00',
@@ -476,6 +481,41 @@ export const COMIC_CATALOG: ComicIssue[] = [
         dialogue: [
           { speaker: 'Zephyr', line: 'Apakah rahsia di sebalik ketawa ini?' },
           { speaker: 'Wisp', line: 'Ha... Ha... Ha...' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'issue-04',
+    issueNumber: 'Edition 04',
+    title: 'Rahsia Disebalik Topeng Vex',
+    subtitle: 'Boozy & Byte · Malay Edition',
+    tag: 'Malay Edition',
+    pages: ED04_PAGE_COUNT,
+    fileSizeMb: 'TBA',
+    language: 'Bahasa Melayu',
+    priceCents: 799,
+    synopsis:
+      'An upcoming Malay-language Boozy & Byte adventure. Full details and preview pages will be added soon.',
+    highlights: [
+      'Malay-language digital comic edition',
+      'Secure Stripe checkout',
+      'Coming soon',
+    ],
+    featuredCharacterIds: ['vex', 'boozy', 'byte'],
+    coverAccentHex: '#F43F5E',
+    coverCharacterId: 'vex',
+    coverImage: ED04_COVER_IMAGE,
+    pdfFilename: 'ed04-rahsia-sebatik-topeng-vex.pdf',
+    previewFreePages: ED04_FREE_PAGE_COUNT,
+    previewPages: ED04_PREVIEW_PAGES,
+    chapters: [
+      {
+        heading: 'Preview · Coming Soon',
+        narrative:
+          'Edition 04 is being prepared. Check back soon for the full story preview and PDF release.',
+        dialogue: [
+          { speaker: 'Vex', line: 'The secret is only the beginning...' },
         ],
       },
     ],
