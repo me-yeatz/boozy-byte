@@ -408,7 +408,10 @@ export const COMIC_CATALOG: ComicIssue[] = [
     coverCharacterId: 'bloom',
     coverImage: ED02_COVER_IMAGE,
     pdfFilename: 'ed02-boozy-pertempuran-berdamai.pdf',
-    // purchaseUrl: 'PASTE_ED02_STANDARD_CHECKOUT_LINK_HERE',
+    stripeBuyButton: {
+      buyButtonId: 'buy_btn_1UjoB4FO0H1D9ck91YmpAalj',
+      publishableKey: 'pk_live_51UjabOFO0H1D9ck9F1g7rVIrmvyma2wYMjT3pKD9eM0OwNdf44x7zmEFplSBINWfoUUzQp1oOmSBtV92SiKT7WNB00ZrSmBV8I',
+    },
     previewFreePages: ED02_FREE_PAGE_COUNT,
     previewPages: ED02_PREVIEW_PAGES,
     chapters: [
