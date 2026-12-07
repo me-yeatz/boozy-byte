@@ -498,10 +498,10 @@ export const COMIC_CATALOG: ComicIssue[] = [
     language: 'Bahasa Melayu',
     priceCents: 799,
     synopsis:
-      'An upcoming Malay-language Boozy & Byte adventure. Full details and preview pages will be added soon.',
+      'THE SHADOW THAT WANTED TO BE A HERO\nRahsia Di Sebalik Topeng Vex\n\nDi tengah-tengah Lembah Merah Delima yang penuh misteri, Vex menemui satu simbol purba yang tersembunyi di sebalik runtuhan lama. Namun, tanpa disedarinya, simbol itu membangkitkan satu bayangan gelap yang mempunyai rupa dan kuasa yang hampir sama dengannya.\n\nApabila bayangan tersebut semakin kuat dan sukar dikawal, Vex percaya bahawa dia sedang berhadapan dengan musuh berbahaya. Tetapi dengan bantuan Boozy, dia mula menyedari bahawa ancaman sebenar mungkin bukan datang dari luar, sebaliknya daripada perasaan yang selama ini disembunyikannya di sebalik topeng keberanian.\n\nDalam pengembaraan yang penuh aksi, misteri dan emosi ini, Vex terpaksa berdepan dengan ketakutan, kemarahan dan keraguannya sendiri untuk memahami makna sebenar menjadi seorang hero.\n\nTHE SHADOW THAT WANTED TO BE A HERO: Rahsia Di Sebalik Topeng Vex ialah sebuah kisah fantasi yang menyentuh hati tentang penerimaan diri, persahabatan dan keberanian untuk menjadi diri sendiri. Namun ketika segalanya kembali tenang, kemunculan satu isyarat hijau misteri di langit memberi petunjuk bahawa sebuah pengembaraan yang lebih besar sedang menanti mereka.\n\n"Seorang hero bukanlah mereka yang tidak mempunyai ketakutan, tetapi mereka yang berani menghadapi ketakutan itu." 🔥✨\n\nKategori: Fantasi Kanak-Kanak • Pengembaraan • Persahabatan • Pembangunan Diri • Misteri\n Sesuai untuk: Pembaca berumur 7 tahun ke atas dan seisi keluarga.',
     highlights: [
       'Malay-language digital comic edition',
-      'Secure Stripe checkout',
+      'Vex and Boozy in a story of courage and self-acceptance',
       'Coming soon',
     ],
     featuredCharacterIds: ['vex', 'boozy', 'byte'],
