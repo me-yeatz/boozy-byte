@@ -339,7 +339,7 @@ export const COMIC_CATALOG: ComicIssue[] = [
   {
     id: 'issue-01',
     issueNumber: 'Edition 01',
-    title: 'Boozy & Geng Bayang',
+    title: 'Seram Bersana Geng Bayang',
     subtitle: 'Misi Menakutkan Yang Gagal',
     tag: 'Malay Edition',
     pages: ED01_PAGE_COUNT,
