@@ -227,6 +227,8 @@ export default function StoreSection({
                       issue.previewPages.filter((page) => !page.locked).length
                   )
                 : 0;
+              const hasLongSynopsis =
+                issue.synopsis.includes('\n') || issue.synopsis.length > 240;
 
               return (
                 <article
@@ -289,9 +291,22 @@ export default function StoreSection({
                         <span>Starring {featuredNames}</span>
                       </div>
 
-                      <p className="mt-3 text-sm leading-relaxed text-slate-300 whitespace-pre-line">
-                        {issue.synopsis}
-                      </p>
+                      {hasLongSynopsis ? (
+                        <details className="group mt-3 rounded-lg border border-slate-800 bg-[#070B12]/60 px-3.5 py-2.5">
+                          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-[#00D4FF] [&::-webkit-details-marker]:hidden">
+                            <span className="group-open:hidden">{t('store.readSynopsis')}</span>
+                            <span className="hidden group-open:inline">{t('store.hideSynopsis')}</span>
+                            <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+                          </summary>
+                          <p className="mt-3 whitespace-pre-line border-t border-slate-800 pt-3 text-sm leading-relaxed text-slate-300">
+                            {issue.synopsis}
+                          </p>
+                        </details>
+                      ) : (
+                        <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                          {issue.synopsis}
+                        </p>
+                      )}
 
                       <ul className="mt-4 space-y-1.5 border-t border-slate-800/80 pt-4 text-xs text-slate-300">
                         {issue.highlights.map((point) => (
