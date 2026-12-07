@@ -169,9 +169,10 @@ export default function HeroSection({
             <p className="font-mono text-2xl font-bold tabular-nums text-white">24h Link</p>
             <p className="mt-1 text-xs text-slate-300">HMAC-Signed Secure Download Vault</p>
           </div>
+        </div>
 
-          {/* Upcoming Edition 04 advertisement */}
-          <div className="mt-8 rounded-2xl border border-slate-800 bg-[#0B1220] p-5 sm:p-7">
+        {/* Upcoming Edition 04 advertisement */}
+        <div className="mt-8 rounded-2xl border border-slate-800 bg-[#0B1220] p-5 sm:p-7">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
               <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#070B12] sm:w-40">
                 <img
@@ -211,7 +212,6 @@ export default function HeroSection({
             </div>
           </div>
         </div>
-      </div>
     </section>
   );
 }
