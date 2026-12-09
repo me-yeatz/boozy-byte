@@ -25,6 +25,9 @@ export interface PreviewPage {
   locked: boolean;
 }
 
+/** Store aisle: online comic editions vs printable colouring editions. */
+export type StoreCategory = 'comic' | 'colouring';
+
 export interface ComicIssue {
   id: string;
   issueNumber: string;
@@ -36,7 +39,15 @@ export interface ComicIssue {
   language?: string;
   priceCents: number;
   originalPriceCents?: number;
+  /** Store aisle. Defaults to 'comic' when omitted. */
+  category?: StoreCategory;
+  /** Live for sale even without an external checkout link (uses the built-in cart). */
+  isOnSale?: boolean;
+  /** Free editions can be read online and downloaded without checkout. */
+  isFree?: boolean;
   synopsis: string;
+  /** Optional Bahasa Malaysia synopsis; used when the site language is BM. */
+  synopsisMs?: string;
   highlights: string[];
   featuredCharacterIds: string[];
   coverAccentHex: string;
@@ -59,8 +70,12 @@ export interface ComicIssue {
   }[];
 }
 
-export function getIssueAvailability(issue: Pick<ComicIssue, 'purchaseUrl' | 'stripeBuyButton'>) {
-  return issue.purchaseUrl || issue.stripeBuyButton ? 'available' : 'coming-soon';
+export function getIssueAvailability(
+  issue: Pick<ComicIssue, 'purchaseUrl' | 'stripeBuyButton' | 'isFree' | 'isOnSale'>
+) {
+  return issue.isFree || issue.isOnSale || issue.purchaseUrl || issue.stripeBuyButton
+    ? 'available'
+    : 'coming-soon';
 }
 
 export interface StoryChapter {
@@ -72,20 +87,15 @@ export interface StoryChapter {
   accentHex: string;
 }
 
-export const LOGO_PATH = '/assets/aistudio/Boozy___Byte_Neon_Mascot_Logo_c72c56d1.png';
-export const LOGO_FILENAME = 'Boozy___Byte_Neon_Mascot_Logo_c72c56d1.png';
+export const LOGO_PATH = '/assets/aistudio/Boozy___Byte_Logo.png';
+export const LOGO_FILENAME = 'Boozy___Byte_Logo.png';
 
 export const HERO_ROSTER_PATH = '/hero/moonlit-roster.webp';
 export const HERO_ROSTER_SRCSET =
   '/hero/moonlit-roster-960.webp 960w, /hero/moonlit-roster.webp 1672w';
 
-export const AETHELGARD_MAP_PATH = '/story/aethelgard-map.webp';
-export const AETHELGARD_MAP_SRCSET =
-  '/story/aethelgard-map-960.webp 960w, /story/aethelgard-map.webp 2000w';
-export const AETHELGARD_MAP_ALT =
-  'Peta dunia Aethelgard — benua ajaib dengan kerajaan purba, roh kuno, kuasa elemental dan hutan belantara';
-export const AETHELGARD_LORE =
-  'Sebuah negara ajaib Aethelgard, sebuah benua ajaib yang bukan sekadar hutan belantara, tetapi juga rumah kepada kerajaan purba, roh kuno, kuasa elemental, dan persahabatan yang luar biasa.';
+export const AETHELGARD_MAP_PATH = '/assets/aistudio/Aethelgard_Map.png';
+export const AETHELGARD_MAP_SRCSET = '/assets/aistudio/Aethelgard_Map.png';
 
 export const CHARACTERS: CharacterProfile[] = [
   {
@@ -304,6 +314,16 @@ export const ED05_FREE_PAGE_COUNT = 0;
 export const ED05_COVER_IMAGE = '/previews/ed05/cover.webp';
 export const ED05_PREVIEW_PAGES: PreviewPage[] = [];
 
+export const COLOURING_TALES_PAGE_COUNT = 11;
+export const COLOURING_TALES_FILE_SIZE = '24.5 MB';
+export const COLOURING_TALES_COVER_IMAGE = '/previews/colouring-tales/cover.webp';
+export const COLOURING_TALES_SAMPLE_PAGE = '/previews/colouring-tales/page-01.webp';
+
+export const COLOURING_PULAU_PAGE_COUNT = 24;
+export const COLOURING_PULAU_FILE_SIZE = '64.6 MB';
+export const COLOURING_PULAU_COVER_IMAGE = '/previews/colouring-pulau-terapung/cover.webp';
+export const COLOURING_PULAU_SAMPLE_PAGE = '/previews/colouring-pulau-terapung/page-01.webp';
+
 export const COMIC_CATALOG: ComicIssue[] = [
   {
     id: 'issue-00',
@@ -314,23 +334,23 @@ export const COMIC_CATALOG: ComicIssue[] = [
     pages: ED00_PAGE_COUNT,
     fileSizeMb: '101.9 MB',
     language: 'Bahasa Melayu',
-    priceCents: 499,
+    priceCents: 0,
+    isFree: true,
     synopsis:
-      'Before the Spirit Realm knew their names, a lonely little ghost drifted under an old tree and met a curious green light in the dark. The complete 15-page Bahasa Melayu origin story of how Boozy and Byte first became friends.',
+      'Boozy & Byte: Tales of Aethelgard\n\nIn the fantasy world of Aethelgard, six ancient regions exist in a fragile balance, each guarded by spirits and clans who have inherited their power since the age of the Eternal Tree.\n\nAt the heart of this wondrous world lives Boozy, a cheerful and gentle-hearted Azure Spirit from Azuremere. Though always wearing a smile, Boozy still carries a longing that has never faded for his best friend, Byte, a young Veilkeeper forced to leave Aethelgard to fulfil a great duty in a distant realm.\n\nWhile searching for the meaning of friendship and hoping to meet Byte again, Boozy sets out on a journey that takes him across ancient forests, a kingdom of cherry blossoms, a valley of memories, a city in the clouds and a long-forgotten desert civilisation.\n\nAlong the way, Boozy meets Bloom, Vex, Zephyr and The Wisp, five young spirits from different regions, each with their own stories, wounds and dreams. What begins as a journey to find a friend ultimately becomes a destiny that will unite six legendary spirits.\n\nBeneath the beauty of Aethelgard, old secrets are awakening. A forgotten history is beginning to surface. And deep within the Void, a former guardian who was once honoured is waiting for the moment to return.\n\nBoozy & Byte: Tales of Aethelgard is an epic fantasy tale of friendship, hope, loss and adventure. A world where every region holds a legend, every journey brings wonder, and every friendship has the power to change the fate of the world.\n\n✨ Six Regions • Six Spirits • One Destiny ✨',
+    synopsisMs:
+      'Boozy & Byte: Tales of Aethelgard\n\nDi dunia fantasi Aethelgard, enam wilayah purba wujud dalam keseimbangan yang rapuh, masing-masing dijaga oleh roh dan puak yang mewarisi kuasa sejak zaman Eternal Tree.\n\nDi tengah dunia yang penuh keajaiban ini hidup Boozy, seorang Azure Spirit yang ceria dan berhati lembut dari Azuremere. Walaupun sentiasa membawa senyuman, Boozy masih menyimpan satu kerinduan yang tidak pernah hilang terhadap sahabat baiknya, Byte, seorang Veilkeeper muda yang terpaksa meninggalkan Aethelgard demi menjalankan amanah besar di alam yang jauh.\n\nKetika mencari makna persahabatan dan berharap dapat bertemu semula dengan Byte, Boozy memulakan pengembaraan yang membawanya merentasi hutan purba, kerajaan bunga sakura, lembah kenangan, kota awan dan tamadun gurun yang telah lama dilupakan.\n\nSepanjang perjalanan itu, Boozy bertemu dengan Bloom, Vex, Zephyr dan The Wisp, lima roh muda dari wilayah yang berbeza dengan kisah, luka dan impian mereka sendiri. Apa yang bermula sebagai perjalanan mencari seorang sahabat akhirnya berubah menjadi takdir yang akan menyatukan enam roh legenda.\n\nDi sebalik keindahan Aethelgard, rahsia lama sedang bangkit. Sejarah yang telah dilupakan mula terbongkar. Dan jauh di dalam Void, seorang bekas penjaga yang pernah dihormati sedang menunggu saat untuk kembali.\n\nBoozy & Byte: Tales of Aethelgard ialah kisah fantasi epik tentang persahabatan, harapan, kehilangan dan pengembaraan. Sebuah dunia di mana setiap wilayah menyimpan legenda, setiap perjalanan membawa keajaiban, dan setiap persahabatan mempunyai kuasa untuk mengubah nasib dunia.\n\n✨ Enam Wilayah • Enam Roh • Satu Takdir ✨',
     highlights: [
       '15 full-color digital comic pages',
       'The complete Bahasa Melayu origin story',
-      'Instant DRM-free PDF download',
+      'Free to read online',
+      'Free DRM-free PDF download',
     ],
     featuredCharacterIds: ['boozy', 'byte'],
     coverAccentHex: '#FFB020',
     coverCharacterId: 'boozy',
     coverImage: ED00_COVER_IMAGE,
     pdfFilename: 'ed00-boozy-and-byte.pdf',
-    stripeBuyButton: {
-      buyButtonId: 'buy_btn_1UjrQJFO0H1D9ck9T4qaqc9v',
-      publishableKey: 'pk_live_51UjabOFO0H1D9ck9F1g7rVIrmvyma2wYMjT3pKD9eM0OwNdf44x7zmEFplSBINWfoUUzQp1oOmSBtV92SiKT7WNB00ZrSmBV8I',
-    },
     previewFreePages: ED00_FREE_PAGE_COUNT,
     previewPages: ED00_PREVIEW_PAGES,
     chapters: [
@@ -558,33 +578,112 @@ export const COMIC_CATALOG: ComicIssue[] = [
     ],
   },
   {
-    id: 'complete-bundle',
-    issueNumber: 'Vol. 1 Vault',
-    title: 'Complete Spirit Realm Collection',
-    subtitle: 'Issues #01–#03 + 6-Spirit Production Artbook',
-    tag: 'Best Value',
-    pages: 176,
-    fileSizeMb: '148 MB',
-    priceCents: 1899,
-    originalPriceCents: 2697,
+    id: 'colouring-tales-of-aethelgard',
+    issueNumber: 'Colouring Book',
+    title: 'Tales of Aethelgard Colouring Book',
+    subtitle: 'Boozy & Byte · The Magical Colouring Book',
+    tag: 'Colouring Edition',
+    pages: COLOURING_TALES_PAGE_COUNT,
+    fileSizeMb: COLOURING_TALES_FILE_SIZE,
+    language: 'English',
+    priceCents: 699,
+    category: 'colouring',
+    isOnSale: true,
     synopsis:
-      'The complete Volume 1 digital anthology bundled with the official 6-character production sheet vault—turnarounds, expression grids, prop breakdowns, and director notes.',
+      'THE MAGICAL COLOURING BOOK\nBoozy & Byte: Tales of Aethelgard\n\nBring the world of Aethelgard to life with Boozy, Byte and the six spirit guardians. This printable colouring book gathers 11 A4 line-art pages — from the moonlit roster poster to the guardians of the Eternal Tree — ready to colour with pencils, markers or paint.\n\nEvery page is drawn at print resolution, so you can colour digitally on a tablet or print at home as many times as you like. A perfect companion for young artists and long-time fans of the Spirit Realm.',
     highlights: [
-      'All 3 Volume 1 issues (144 comic pages)',
-      '32-page 6-Character Production Dossier',
-      'High-DPI desktop & tablet reading PDF',
+      '11 printable A4 line-art pages',
+      'Boozy, Byte and all six spirit guardians',
+      'Instant DRM-free PDF — print at home or colour digitally',
     ],
-    featuredCharacterIds: ['boozy', 'byte', 'zephyr', 'bloom', 'vex', 'wisp'],
-    coverAccentHex: '#A855F7',
-    coverCharacterId: 'zephyr',
+    featuredCharacterIds: ['boozy', 'byte', 'vex', 'bloom', 'zephyr', 'wisp'],
+    coverAccentHex: '#FF5C9D',
+    coverCharacterId: 'boozy',
+    coverImage: COLOURING_TALES_COVER_IMAGE,
+    pdfFilename: 'colouring-tales-of-aethelgard.pdf',
+    stripeBuyButton: {
+      buyButtonId: 'buy_btn_1Uknc4FO0H1D9ck978WN5Uiw',
+      publishableKey:
+        'pk_live_51UjabOFO0H1D9ck9F1g7rVIrmvyma2wYMjT3pKD9eM0OwNdf44x7zmEFplSBINWfoUUzQp1oOmSBtV92SiKT7WNB00ZrSmBV8I',
+    },
+    previewFreePages: 2,
+    previewPages: [
+      {
+        pageNumber: 1,
+        thumbnail: COLOURING_TALES_COVER_IMAGE,
+        image: COLOURING_TALES_COVER_IMAGE,
+        locked: false,
+      },
+      {
+        pageNumber: 2,
+        thumbnail: COLOURING_TALES_SAMPLE_PAGE,
+        image: COLOURING_TALES_SAMPLE_PAGE,
+        locked: false,
+      },
+    ],
     chapters: [
       {
-        heading: 'Collector’s Preface · Six Flames, One Realm',
+        heading: 'The Magical Colouring Book',
         narrative:
-          'From Boozy’s blue lantern spark to Byte’s analytical ether scythe, this complete anthology compiles every chapter of Volume 1 alongside the studio’s full spirit character sheets.',
+          'Eleven print-ready A4 pages of Aethelgard line art, featuring Boozy, Byte and the six spirit guardians — from the moonlit roster poster to the Eternal Tree.',
         dialogue: [
-          { speaker: 'Boozy', line: 'Just a little lost... but never alone.' },
-          { speaker: 'Byte', line: 'Archive integrity verified. Welcome to the Vault.' },
+          { speaker: 'Boozy', line: 'Pick your colours — the realm is yours to paint.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'colouring-misteri-pulau-terapung',
+    issueNumber: 'Colouring Book 01',
+    title: 'Misteri Pulau Terapung',
+    subtitle: 'Boozy & Byte · Colouring Book 01',
+    tag: 'Colouring Edition',
+    pages: COLOURING_PULAU_PAGE_COUNT,
+    fileSizeMb: COLOURING_PULAU_FILE_SIZE,
+    language: 'Bahasa Melayu',
+    priceCents: 699,
+    category: 'colouring',
+    isOnSale: true,
+    synopsis:
+      'HERO: A MYSTERIOUS PORTAL\nMisteri Pulau Terapung\n\nFive heroes, a strange light, and a new adventure begins. When a mysterious portal opens in the heart of the floating island, Boozy, Byte, Vex, Bloom and Zephyr step through into a realm no spirit has ever mapped.\n\nThis printable colouring book gathers 24 pages of comic-style line art — splash panels, speech bubbles and all six spirit guardians — ready to colour with pencils, markers or paint. Every page is drawn at print resolution, so you can colour digitally on a tablet or print at home as many times as you like.',
+    highlights: [
+      '24 printable comic-style line-art pages',
+      'Back-to-back with the Misteri Pulau Terapung story pages',
+      'Instant DRM-free PDF — print at home or colour digitally',
+    ],
+    featuredCharacterIds: ['boozy', 'byte', 'vex', 'bloom', 'zephyr'],
+    coverAccentHex: '#22E1FF',
+    coverCharacterId: 'boozy',
+    coverImage: COLOURING_PULAU_COVER_IMAGE,
+    pdfFilename: 'colouring-misteri-pulau-terapung.pdf',
+    stripeBuyButton: {
+      buyButtonId: 'buy_btn_1UknmMFO0H1D9ck9chwQPleb',
+      publishableKey:
+        'pk_live_51UjabOFO0H1D9ck9F1g7rVIrmvyma2wYMjT3pKD9eM0OwNdf44x7zmEFplSBINWfoUUzQp1oOmSBtV92SiKT7WNB00ZrSmBV8I',
+    },
+    previewFreePages: 2,
+    previewPages: [
+      {
+        pageNumber: 1,
+        thumbnail: COLOURING_PULAU_COVER_IMAGE,
+        image: COLOURING_PULAU_COVER_IMAGE,
+        locked: false,
+      },
+      {
+        pageNumber: 2,
+        thumbnail: COLOURING_PULAU_SAMPLE_PAGE,
+        image: COLOURING_PULAU_SAMPLE_PAGE,
+        locked: false,
+      },
+    ],
+    chapters: [
+      {
+        heading: 'HERO · A Mysterious Portal',
+        narrative:
+          'Twenty-four pages of comic-style colouring art following Boozy, Byte and the guardians as they step through a mysterious portal to the floating island.',
+        dialogue: [
+          { speaker: 'Boozy', line: 'What is that?' },
+          { speaker: 'Byte', line: "It's calling us!" },
         ],
       },
     ],
@@ -592,5 +691,5 @@ export const COMIC_CATALOG: ComicIssue[] = [
 ];
 
 export function formatPrice(cents: number): string {
-  return `MYR${(cents / 100).toFixed(2)}`;
+  return `RM ${(cents / 100).toFixed(2)}`;
 }

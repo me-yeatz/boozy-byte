@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, BookOpen, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BookOpen, ShieldCheck, Sparkles } from 'lucide-react';
 import {
   CHARACTERS,
   COMIC_CATALOG,
@@ -28,16 +28,23 @@ export default function HeroSection({
   return (
     <section
       id="home"
-      className="hero-wallpaper relative overflow-hidden border-b border-slate-800/80 bg-[#070B12]"
+      className="hero-wallpaper relative overflow-hidden border-b border-white/10 bg-[#060911]"
     >
-      {/* Desktop wallpaper overlays — the art itself is pinned via .hero-wallpaper */}
+      {/* Atmosphere overlays */}
       <div className="absolute inset-0 hidden min-[960px]:block" aria-hidden="true">
-        <div className="absolute inset-0 bg-gradient-to-r from-[#070B12] via-[#070B12]/85 to-[#070B12]/30" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070B12] via-[#070B12]/10 to-[#070B12]/70" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#060911] via-[#060911]/85 to-[#060911]/35" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#060911] via-[#060911]/10 to-[#060911]/60" />
         <div className="comic-halftone absolute inset-0 opacity-20" />
       </div>
 
-      {/* Mobile / tablet banner — full 16:9 art with no cropping */}
+      {/* Soft aurora blobs */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#22e1ff]/20 blur-[90px]" />
+        <div className="absolute right-0 top-0 h-80 w-80 rounded-full bg-[#9b7bff]/20 blur-[100px]" />
+        <div className="absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-[#8bf03c]/10 blur-[110px]" />
+      </div>
+
+      {/* Mobile / tablet banner */}
       <div className="relative w-full min-[960px]:hidden" aria-hidden="true">
         <img
           src={HERO_ROSTER_PATH}
@@ -48,21 +55,20 @@ export default function HeroSection({
           decoding="async"
           className="block aspect-[16/9] w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070B12] via-[#070B12]/20 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#070B12]/50 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#060911] via-[#060911]/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#060911]/50 via-transparent to-transparent" />
       </div>
 
-      <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-8 sm:px-6 sm:pb-16 sm:pt-10 lg:pb-20 min-[960px]:pt-16">
-        {/* Left Column: Mascot Brand Lockup + Proposition + Primary CTA */}
+      <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8 min-[960px]:pt-10">
         <div className="max-w-2xl">
-          <div className="mb-6 max-w-md">
+          <div className="mb-7 max-w-md">
             {!logoFailed ? (
               <img
                 src={LOGO_PATH}
                 alt="Boozy and Byte official comic series logo"
                 referrerPolicy="no-referrer"
                 onError={() => setLogoFailed(true)}
-                className="h-auto w-full max-w-[380px] object-contain drop-shadow-[0_10px_24px_rgba(0,212,255,0.24)]"
+                className="h-auto w-full max-w-[400px] object-contain drop-shadow-[0_16px_40px_rgba(34,225,255,0.28)]"
               />
             ) : (
               <div className="font-display text-4xl font-extrabold tracking-tight text-white">
@@ -71,23 +77,23 @@ export default function HeroSection({
             )}
           </div>
 
-          <p className="mb-3 font-mono text-xs font-medium tracking-wider text-[#00D4FF]">
-            {t('hero.eyebrow')}
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="eyebrow">{t('hero.eyebrow')}</span>
+          </div>
 
-          <h1 className="font-display text-[clamp(2.25rem,4vw,3.5rem)] font-extrabold leading-[1.08] tracking-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.65)]">
+          <h1 className="mt-4 font-display text-[clamp(2.4rem,5vw,4rem)] font-extrabold leading-[1.03] tracking-tight text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.7)]">
             {t('hero.title')}
           </h1>
 
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-200 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
             {t('hero.body')}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="mt-9 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={onShopClick}
-              className="comic-cta-green inline-flex min-h-[46px] items-center gap-2 rounded-lg px-6 py-3 text-sm font-bold whitespace-nowrap shrink-0 cursor-pointer"
+              className="comic-cta-green min-h-[52px] px-7 py-3.5 text-sm"
             >
               <span>{t('hero.shopCta')}</span>
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -96,30 +102,31 @@ export default function HeroSection({
             <button
               type="button"
               onClick={onCharactersClick}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-lg border-2 border-slate-500/70 bg-[#0F1726]/80 px-5 py-3 text-sm font-semibold text-slate-100 backdrop-blur-sm transition-colors hover:border-[#00D4FF] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+              className="btn-ghost min-h-[52px] px-6 py-3.5 text-sm"
             >
-              <BookOpen className="h-4 w-4 text-[#00D4FF]" aria-hidden="true" />
+              <BookOpen className="h-4 w-4 text-[#22e1ff]" aria-hidden="true" />
               <span>{t('hero.charactersCta')}</span>
             </button>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-300">
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#4ADE00]">
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-300">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#8bf03c]">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               {t('hero.instant')}
             </span>
             {featuredEdition && (
-              <span className="font-mono">
+              <span className="inline-flex items-center gap-1.5 font-mono">
+                <Sparkles className="h-3 w-3 text-[#22e1ff]" aria-hidden="true" />
                 {t('hero.edition')}
               </span>
             )}
           </div>
         </div>
 
-        {/* Cast credit strip over the lower edge of the roster art */}
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/20 pt-5 sm:mt-16 sm:flex-row sm:items-center sm:justify-between">
+        {/* Cast credit strip */}
+        <div className="mt-14 flex flex-col gap-4 border-t border-white/15 pt-6 sm:mt-20 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
               Featuring
             </span>
             {CHARACTERS.map((character) => (
@@ -127,11 +134,11 @@ export default function HeroSection({
                 key={character.id}
                 type="button"
                 onClick={() => onSelectCharacter(character.id)}
-                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-white/15 bg-[#070B12]/60 px-2.5 py-1 text-[11px] font-semibold text-slate-200 backdrop-blur-sm transition-colors hover:border-white/40 hover:text-white cursor-pointer"
+                className="chip min-h-[32px] cursor-pointer"
               >
                 <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: character.accentHex }}
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: character.accentHex, boxShadow: `0 0 10px ${character.accentHex}` }}
                   aria-hidden="true"
                 />
                 {character.name}
@@ -142,73 +149,77 @@ export default function HeroSection({
           <button
             type="button"
             onClick={onCharactersClick}
-            className="self-start font-semibold text-[#00D4FF] hover:underline whitespace-nowrap cursor-pointer sm:self-auto"
+            className="self-start whitespace-nowrap text-sm font-semibold text-[#22e1ff] transition-colors hover:text-white cursor-pointer sm:self-auto"
           >
             Explore Full Cast &rarr;
           </button>
         </div>
 
         {/* Edition proof strip */}
-        <div className="mt-6 grid grid-cols-2 gap-4 border-t border-white/15 pt-6 sm:grid-cols-4">
-          <div>
-            <p className="font-mono text-2xl font-bold tabular-nums text-white">06</p>
-            <p className="mt-1 text-xs text-slate-300">Original Spirit Character Sheets</p>
-          </div>
-          <div>
-            <p className="font-mono text-2xl font-bold tabular-nums text-[#00D4FF]">176</p>
-            <p className="mt-1 text-xs text-slate-300">Full-Color Pages in Volume 1 Vault</p>
-          </div>
-          <div>
-            <p className="font-mono text-2xl font-bold tabular-nums text-[#4ADE00]">300 DPI</p>
-            <p className="mt-1 text-xs text-slate-300">DRM-Free Tablet &amp; Print Ready PDF</p>
-          </div>
-          <div>
-            <p className="font-mono text-2xl font-bold tabular-nums text-white">24h Link</p>
-            <p className="mt-1 text-xs text-slate-300">HMAC-Signed Secure Download Vault</p>
-          </div>
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          {[
+            { value: '06', label: 'Original Spirit Character Sheets', color: '#ffffff' },
+            { value: '176', label: 'Full-Color Pages in Volume 1 Vault', color: '#22e1ff' },
+            { value: '300 DPI', label: 'DRM-Free Tablet & Print Ready PDF', color: '#8bf03c' },
+            { value: '24h Link', label: 'HMAC-Signed Secure Download Vault', color: '#ffc24b' },
+          ].map((stat) => (
+            <div
+              key={stat.value}
+              className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 backdrop-blur-sm"
+            >
+              <p
+                className="font-display text-2xl font-extrabold tabular-nums"
+                style={{ color: stat.color }}
+              >
+                {stat.value}
+              </p>
+              <p className="mt-1 text-[11px] leading-snug text-slate-400">{stat.label}</p>
+            </div>
+          ))}
         </div>
 
-        {/* Upcoming Edition 04 advertisement */}
-        <div className="mt-8 rounded-2xl border border-slate-800 bg-[#0B1220] p-5 sm:p-7">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#070B12] sm:w-40">
-                <img
-                  src="/previews/ed04/cover.webp"
-                  alt="Rahsia Disebalik Topeng Vex book cover"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover object-top"
-                />
-              </div>
+        {/* Upcoming Edition 04 */}
+        <div className="comic-panel mt-10 overflow-hidden">
+          <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
+            <div className="overflow-hidden rounded-xl border border-white/10 bg-[#070b12] sm:w-40">
+              <img
+                src="/previews/ed04/cover.webp"
+                alt="Rahsia Disebalik Topeng Vex book cover"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover object-top"
+              />
+            </div>
 
-              <div className="min-w-0 flex-1">
-                <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#F43F5E] uppercase">
-                  Upcoming Edition · Edition 04
-                </p>
-                <h3 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
-                  Rahsia Disebalik Topeng Vex
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                  The next Boozy &amp; Byte Malay edition uncovers the secret hidden behind Vex&apos;s
-                  mask. A brand-new Spirit Realm chapter is on the horizon.
-                </p>
+            <div className="min-w-0 flex-1">
+              <span className="comic-sticker text-[#ff5c9d]">
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                Upcoming · Edition 04
+              </span>
+              <h3 className="mt-3 font-display text-2xl font-extrabold text-white sm:text-3xl">
+                Rahsia Disebalik Topeng Vex
+              </h3>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300">
+                The next Boozy &amp; Byte Malay edition uncovers the secret hidden behind Vex&apos;s
+                mask. A brand-new Spirit Realm chapter is on the horizon.
+              </p>
 
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <span className="inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-[#F43F5E]/50 bg-[#F43F5E]/10 px-3.5 py-2 text-xs font-bold tracking-wide text-[#F43F5E]">
-                    <span className="h-2 w-2 rounded-full bg-[#F43F5E]" aria-hidden="true" />
-                    COMING SOON
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onShopClick?.()}
-                    className="comic-cta-cyan inline-flex min-h-[40px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold cursor-pointer"
-                  >
-                    Read in PDF Editions
-                  </button>
-                </div>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <span className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-[#ff5c9d]/50 bg-[#ff5c9d]/10 px-3.5 py-2 text-xs font-bold tracking-wide text-[#ff5c9d]">
+                  <span className="h-2 w-2 rounded-full bg-[#ff5c9d]" aria-hidden="true" />
+                  COMING SOON
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onShopClick?.()}
+                  className="comic-cta-cyan min-h-[40px] px-5 py-2 text-xs"
+                >
+                  Read in PDF Editions
+                </button>
               </div>
             </div>
           </div>
         </div>
+      </div>
     </section>
   );
 }

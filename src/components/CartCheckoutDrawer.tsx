@@ -192,10 +192,10 @@ export default function CartCheckoutDrawer({
     >
       <aside
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-lg flex-col border-l-2 border-slate-800 bg-[#0A101D] shadow-2xl"
+        className="flex h-full w-full max-w-lg flex-col border-l border-white/10 bg-[#0a1120]/95 shadow-2xl backdrop-blur-xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <div>
             <h2 className="font-display text-lg font-extrabold text-white">
               {drawerTab === 'vault'
@@ -204,7 +204,7 @@ export default function CartCheckoutDrawer({
                   ? 'Encrypted Checkout'
                   : 'Comic Cart'}
             </h2>
-            <p className="font-mono text-xs text-slate-400">
+            <p className="text-xs text-slate-400">
               Boozy &amp; Byte Press · Instant PDF Delivery
             </p>
           </div>
@@ -213,20 +213,20 @@ export default function CartCheckoutDrawer({
             type="button"
             aria-label="Close checkout drawer"
             onClick={onClose}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 bg-[#070B12] text-slate-200 hover:border-white hover:text-white cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-slate-200 transition-colors hover:border-white/40 hover:text-white cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Mode Switcher */}
-        <div className="flex border-b border-slate-800 bg-[#070B12] px-5 py-2.5 gap-2">
+        <div className="flex gap-2 border-b border-white/10 bg-white/[0.02] px-5 py-2.5">
           <button
             type="button"
             onClick={() => setDrawerTab('cart')}
-            className={`min-h-[36px] rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer ${
               drawerTab === 'cart' || drawerTab === 'checkout'
-                ? 'bg-[#00D4FF] text-[#041019]'
+                ? 'bg-gradient-to-r from-[#22e1ff] to-[#16b6ff] text-[#04121a] shadow-[0_8px_20px_-10px_rgba(34,225,255,0.9)]'
                 : 'text-slate-300 hover:text-white'
             }`}
           >
@@ -235,9 +235,9 @@ export default function CartCheckoutDrawer({
           <button
             type="button"
             onClick={() => setDrawerTab('vault')}
-            className={`min-h-[36px] rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer ${
               drawerTab === 'vault'
-                ? 'bg-[#4ADE00] text-[#051402]'
+                ? 'bg-gradient-to-r from-[#a3ff57] to-[#5fd41f] text-[#06140a] shadow-[0_8px_20px_-10px_rgba(139,240,60,0.9)]'
                 : 'text-slate-300 hover:text-white'
             }`}
           >
@@ -250,7 +250,7 @@ export default function CartCheckoutDrawer({
           {errorMsg && (
             <div
               role="alert"
-              className="mb-4 rounded-lg border border-rose-500/60 bg-rose-950/50 px-4 py-3 text-xs font-medium text-rose-200"
+              className="mb-4 rounded-xl border border-rose-500/60 bg-rose-950/50 px-4 py-3 text-xs font-medium text-rose-200"
             >
               {errorMsg}
             </div>
@@ -260,13 +260,13 @@ export default function CartCheckoutDrawer({
           {drawerTab === 'cart' && (
             <>
               {cartItems.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 bg-[#070B12] px-6 py-12 text-center">
+                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.03] px-6 py-12 text-center">
                   <ShoppingBag className="h-8 w-8 text-slate-500" aria-hidden="true" />
                   <p className="mt-3 font-display text-base font-bold text-white">
                     Your comic bag is empty
                   </p>
                   <p className="mt-1 text-xs text-slate-400">
-                    Select any Volume 1 PDF issue or bundle from the Store to begin checkout.
+                    Select any PDF edition from the Store to begin checkout.
                   </p>
                 </div>
               ) : (
@@ -274,7 +274,7 @@ export default function CartCheckoutDrawer({
                   {cartItems.map(({ issue }) => (
                     <div
                       key={issue.id}
-                      className="rounded-xl border border-slate-800 bg-[#0F1726] p-4"
+                      className="rounded-xl border border-white/10 bg-white/[0.04] p-4"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
@@ -302,7 +302,7 @@ export default function CartCheckoutDrawer({
                         </button>
                       </div>
 
-                      <div className="mt-4 flex items-center justify-between border-t border-slate-800/80 pt-3">
+                      <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
                         <span className="font-mono text-xs text-slate-400">
                           DRM-Free Digital License · Qty 1
                         </span>
@@ -322,7 +322,7 @@ export default function CartCheckoutDrawer({
           {drawerTab === 'checkout' && (
             <>
               {cartItems.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 bg-[#070B12] px-6 py-12 text-center">
+                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.03] px-6 py-12 text-center">
                   <ShoppingBag className="h-8 w-8 text-slate-500" aria-hidden="true" />
                   <p className="mt-3 font-display text-base font-bold text-white">
                     No items selected for checkout
@@ -333,7 +333,7 @@ export default function CartCheckoutDrawer({
                 </div>
               ) : (
                 <form id="checkout-form" onSubmit={handleCheckoutSubmit} className="space-y-5">
-                  <div className="rounded-xl border border-slate-800 bg-[#0F1726] p-4">
+                  <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
                     <p className="font-mono text-xs text-[#00D4FF]">Order Summary</p>
                     <div className="mt-2.5 space-y-1.5 text-xs text-slate-300">
                       {cartItems.map(({ issue }) => (
@@ -345,7 +345,7 @@ export default function CartCheckoutDrawer({
                         </div>
                       ))}
                     </div>
-                    <div className="mt-3 flex justify-between border-t border-slate-800 pt-2.5 text-sm font-bold text-white">
+                    <div className="mt-3 flex justify-between border-t border-white/10 pt-2.5 text-sm font-bold text-white">
                       <span>Total Due</span>
                       <span className="font-mono tabular-nums text-[#4ADE00]">
                         {formatPrice(subtotalCents)}
@@ -368,7 +368,7 @@ export default function CartCheckoutDrawer({
                       value={buyerName}
                       onChange={(e) => setBuyerName(e.target.value)}
                       placeholder="Alex Mercer"
-                      className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#070B12] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#00D4FF] focus:outline-none"
+                      className="mt-1.5 w-full rounded-lg border border-white/15 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#00D4FF] focus:outline-none"
                     />
                   </div>
 
@@ -387,7 +387,7 @@ export default function CartCheckoutDrawer({
                       value={buyerEmail}
                       onChange={(e) => setBuyerEmail(e.target.value)}
                       placeholder="alex@example.com"
-                      className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#070B12] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#00D4FF] focus:outline-none"
+                      className="mt-1.5 w-full rounded-lg border border-white/15 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#00D4FF] focus:outline-none"
                     />
                   </div>
 
@@ -402,7 +402,7 @@ export default function CartCheckoutDrawer({
                         className={`flex min-h-[44px] items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
                           paymentMethod === 'card'
                             ? 'border-[#00D4FF] bg-[#00D4FF]/10 text-white'
-                            : 'border-slate-700 bg-[#070B12] text-slate-400'
+                            : 'border-white/15 bg-white/[0.03] text-slate-400'
                         }`}
                       >
                         <CreditCard className="h-4 w-4" aria-hidden="true" />
@@ -414,7 +414,7 @@ export default function CartCheckoutDrawer({
                         className={`flex min-h-[44px] items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
                           paymentMethod === 'pass'
                             ? 'border-[#4ADE00] bg-[#4ADE00]/10 text-white'
-                            : 'border-slate-700 bg-[#070B12] text-slate-400'
+                            : 'border-white/15 bg-white/[0.03] text-slate-400'
                         }`}
                       >
                         <Lock className="h-4 w-4" aria-hidden="true" />
@@ -423,7 +423,7 @@ export default function CartCheckoutDrawer({
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-slate-800 bg-[#070B12] p-3 text-xs leading-relaxed text-slate-400">
+                  <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3 text-xs leading-relaxed text-slate-400">
                     Checkout runs directly against our server catalog and issues HMAC-SHA256 signed
                     download tokens valid for 24 hours. Your browser immediately unlocks the PDF
                     Vault upon confirmation.
@@ -437,7 +437,7 @@ export default function CartCheckoutDrawer({
           {drawerTab === 'vault' && (
             <>
               {completedOrders.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 bg-[#070B12] px-6 py-12 text-center">
+                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.03] px-6 py-12 text-center">
                   <Lock className="h-8 w-8 text-slate-500" aria-hidden="true" />
                   <p className="mt-3 font-display text-base font-bold text-white">
                     No active PDF downloads yet
@@ -451,9 +451,9 @@ export default function CartCheckoutDrawer({
                   {completedOrders.map((order) => (
                     <div
                       key={order.orderId}
-                      className="rounded-xl border border-[#4ADE00]/40 bg-[#0F1726] p-4"
+                      className="rounded-xl border border-[#4ADE00]/40 bg-white/[0.04] p-4"
                     >
-                      <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+                      <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-3">
                         <div>
                           <div className="flex items-center gap-1.5 text-xs font-bold text-[#4ADE00]">
                             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -478,7 +478,7 @@ export default function CartCheckoutDrawer({
                           return (
                             <div
                               key={item.id}
-                              className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-[#070B12] px-3.5 py-3"
+                              className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-3"
                             >
                               <div className="min-w-0">
                                 <p className="font-mono text-[11px] text-[#00D4FF]">
@@ -525,7 +525,7 @@ export default function CartCheckoutDrawer({
 
         {/* Footer Actions */}
         {drawerTab === 'cart' && cartItems.length > 0 && (
-          <div className="border-t border-slate-800 bg-[#070B12] px-5 py-4">
+          <div className="border-t border-white/10 bg-white/[0.03] px-5 py-4">
             <div className="mb-3 flex items-center justify-between text-sm">
               <span className="text-slate-300">Subtotal</span>
               <span className="font-mono text-lg font-bold tabular-nums text-white">
@@ -543,11 +543,11 @@ export default function CartCheckoutDrawer({
         )}
 
         {drawerTab === 'checkout' && cartItems.length > 0 && (
-          <div className="flex items-center gap-3 border-t border-slate-800 bg-[#070B12] px-5 py-4">
+          <div className="flex items-center gap-3 border-t border-white/10 bg-white/[0.03] px-5 py-4">
             <button
               type="button"
               onClick={() => setDrawerTab('cart')}
-              className="min-h-[46px] rounded-lg border border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-300 hover:text-white cursor-pointer"
+              className="min-h-[46px] rounded-lg border border-white/15 px-4 py-2.5 text-xs font-semibold text-slate-300 hover:text-white cursor-pointer"
             >
               Back
             </button>

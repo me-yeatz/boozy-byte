@@ -72,8 +72,15 @@ export default function IssuePreviewModal({
       : null;
 
   const isAvailable = getIssueAvailability(issue) === 'available';
+  const isFree = Boolean(issue.isFree) || issue.priceCents === 0;
+  const freeReadUrl = `/api/free-download/${issue.id}?mode=inline`;
+  const freeDownloadUrl = `/api/free-download/${issue.id}`;
 
   const handlePrimaryAction = () => {
+    if (isFree) {
+      window.open(freeReadUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
     if (isPurchased && onOpenVault) {
       onOpenVault();
       onClose();
@@ -94,7 +101,7 @@ export default function IssuePreviewModal({
     onClose();
   };
 
-    const panelWidthClass = pages ? 'max-w-5xl' : 'max-w-2xl';
+    const panelWidthClass = pages && pages.length > 0 ? 'max-w-5xl' : 'max-w-2xl';
   const footerLabel = isPurchased
     ? `${t('modal.downloadPdf')} in Vault`
     : !isAvailable
@@ -120,7 +127,7 @@ export default function IssuePreviewModal({
         className={`comic-panel flex max-h-[92vh] w-full ${panelWidthClass} flex-col overflow-hidden rounded-2xl`}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-800 px-4 py-4 sm:px-6">
+        <div className="flex items-start justify-between gap-4 border-b border-white/10 px-4 py-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             {pages && pages.length > 0 && (
               <img
@@ -135,11 +142,13 @@ export default function IssuePreviewModal({
                 style={{ color: issue.coverAccentHex }}
               >
                 {issue.issueNumber}
-                {currentPage
-                  ? ` · Page ${currentPage.pageNumber} of ${issue.pages} · ${t('modal.freePages', { count: freePageCount })}`
-                  : pages
-                    ? ` · ${freePageCount} of ${issue.pages} pages free`
-                    : ' · Sample Script Excerpt'}
+                {isFree
+                  ? ` · ${issue.pages} pages · ${t('store.free')}`
+                  : currentPage
+                    ? ` · Page ${currentPage.pageNumber} of ${issue.pages} · ${t('modal.freePages', { count: freePageCount })}`
+                    : pages && pages.length > 0
+                      ? ` · ${freePageCount} of ${issue.pages} pages free`
+                      : ' · Sample Script Excerpt'}
               </p>
               <h3
                 id="issue-preview-title"
@@ -155,7 +164,7 @@ export default function IssuePreviewModal({
             type="button"
             aria-label={t('modal.close')}
             onClick={onClose}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-[#070B12] text-slate-200 hover:border-white hover:text-white cursor-pointer"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-slate-200 transition-colors hover:border-white/40 hover:text-white cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
@@ -214,7 +223,9 @@ export default function IssuePreviewModal({
               </div>
 
               <p className="mt-2 text-center text-[11px] text-slate-500">
-                Free preview is limited to pages 1–{freePageCount}. Pages {freePageCount + 1}–{issue.pages} remain locked for purchase.
+                {isFree
+                  ? `Pages 1–${freePageCount} are a sample — read all ${issue.pages} pages free in the full reader.`
+                  : `Free preview is limited to pages 1–${freePageCount}. Pages ${freePageCount + 1}–${issue.pages} remain locked for purchase.`}
               </p>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -251,14 +262,18 @@ export default function IssuePreviewModal({
                     onClick={handlePrimaryAction}
                     className="comic-cta-green inline-flex min-h-[42px] items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold cursor-pointer"
                   >
-                    {isPurchased ? (
+                    {isFree ? (
+                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : isPurchased ? (
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     ) : (
                       <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
-                    {isPurchased
-                      ? t('modal.downloadPdf')
-                      : `${t('modal.unlock')} ${freePageCount + 1}–${issue.pages}`}
+                    {isFree
+                      ? t('modal.readFullFree')
+                      : isPurchased
+                        ? t('modal.downloadPdf')
+                        : `${t('modal.unlock')} ${freePageCount + 1}–${issue.pages}`}
                   </button>
                 )}
               </div>
@@ -266,30 +281,67 @@ export default function IssuePreviewModal({
           ) : pages ? (
             /* ---------- PAGE ICON GRID (2 FREE + REST LOCKED) ---------- */
             <div>
-              <div className="mb-5 flex flex-col justify-between gap-3 rounded-xl border border-slate-800 bg-[#0F1726] p-4 sm:flex-row sm:items-center">
+              <div className="mb-5 flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 sm:flex-row sm:items-center">
                 <div>
                   <p className="font-display text-sm font-bold text-white">
-                    Read pages 1–{freePageCount} free
+                    {isFree ? t('modal.readFullFree') : `Read pages 1–${freePageCount} free`}
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                    Every page of the book is shown below. Pages 1–{freePageCount} are
-                    readable now; pages {freePageCount + 1}–{issue.pages} stay locked
-                    until you purchase the full PDF.
+                    {isFree
+                      ? t('modal.freeBody')
+                      : pages.length >= issue.pages
+                        ? `Every page of the book is shown below. Pages 1–${freePageCount} are readable now; pages ${freePageCount + 1}–${issue.pages} stay locked until you purchase the full PDF.`
+                        : `Pages 1–${freePageCount} are readable now. Purchase the full PDF to unlock the remaining ${issue.pages - freePageCount} pages.`}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setReaderIndex(0)}
-                  className="comic-cta-cyan inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-bold whitespace-nowrap cursor-pointer"
-                >
-                  <BookOpen className="h-4 w-4" aria-hidden="true" />
-                  {t('modal.freePages', { count: freePageCount })}
-                </button>
+                {isFree ? (
+                  <a
+                    href={freeReadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="comic-cta-cyan inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-bold no-underline"
+                  >
+                    <BookOpen className="h-4 w-4" aria-hidden="true" />
+                    {t('modal.readFullFree')}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setReaderIndex(0)}
+                    className="comic-cta-cyan inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-bold whitespace-nowrap cursor-pointer"
+                  >
+                    <BookOpen className="h-4 w-4" aria-hidden="true" />
+                    {t('modal.freePages', { count: freePageCount })}
+                  </button>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
                 {pages.map((page, index) =>
-                  page.locked ? (
+                  isFree ? (
+                    <a
+                      key={page.pageNumber}
+                      href={`${freeReadUrl}#page=${page.pageNumber}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Read free page ${page.pageNumber}`}
+                      className="group relative overflow-hidden rounded-lg border-2 border-[#8bf03c]/40 bg-[#070b12] text-left transition-transform hover:-translate-y-0.5 hover:border-[#8bf03c]"
+                    >
+                      <div className="aspect-[792/612] w-full overflow-hidden">
+                        <img
+                          src={page.thumbnail}
+                          alt={`${issue.title} — page ${page.pageNumber} preview`}
+                          className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                        />
+                      </div>
+                      <span className="absolute left-2 top-2 rounded bg-[#8bf03c] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#06140a]">
+                        {t('store.free')}
+                      </span>
+                      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#070b12] via-[#070b12]/70 to-transparent px-2 pb-1.5 pt-5 font-mono text-[10px] font-bold text-white">
+                        PAGE {page.pageNumber}
+                      </span>
+                    </a>
+                  ) : page.locked ? (
                     <button
                       key={page.pageNumber}
                       type="button"
@@ -352,8 +404,9 @@ export default function IssuePreviewModal({
               </div>
 
               <p className="mt-4 text-center text-[11px] text-slate-500">
-                Locked pages are shown as blurred thumbnails. Click any locked page to buy
-                the complete {issue.pages}-page PDF.
+                {isFree
+                  ? t('modal.freeBody')
+                  : `Locked pages are shown as blurred thumbnails. Click any locked page to buy the complete ${issue.pages}-page PDF.`}
               </p>
             </div>
           ) : (
@@ -389,16 +442,22 @@ export default function IssuePreviewModal({
         </div>
 
         {/* Sticky purchase footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 bg-[#070B12] px-4 py-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#070b12]/80 px-4 py-4 sm:px-6">
           <div>
             <p className="font-mono text-[11px] text-slate-400">
-              {pages
-                ? `${freePageCount} of ${issue.pages} pages free · ${issue.fileSizeMb} PDF`
-                : `Full ${issue.pages}-page PDF · ${issue.fileSizeMb}`}
+              {isFree
+                ? `All ${issue.pages} pages free · ${issue.fileSizeMb} PDF`
+                : issue.category === 'colouring'
+                  ? 'Printable A4 line-art colouring PDF'
+                  : pages && pages.length > 0
+                    ? `${freePageCount} of ${issue.pages} pages free · ${issue.fileSizeMb} PDF`
+                    : `Full ${issue.pages}-page PDF · ${issue.fileSizeMb}`}
             </p>
             <p className="font-mono text-sm text-slate-300">
               Full PDF ·{' '}
-              <strong className="text-white">{formatPrice(issue.priceCents)}</strong>
+              <strong className={isFree ? 'text-[#8bf03c]' : 'text-white'}>
+                {isFree ? t('store.free') : formatPrice(issue.priceCents)}
+              </strong>
               {issue.originalPriceCents && (
                 <span className="ml-2 text-xs text-slate-500 line-through">
                   {formatPrice(issue.originalPriceCents)}
@@ -407,7 +466,26 @@ export default function IssuePreviewModal({
             </p>
           </div>
 
-          {!isPurchased && !isAvailable ? (
+          {isFree ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={freeReadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="comic-cta-cyan inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-lg px-5 py-2.5 text-xs font-bold no-underline"
+              >
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                {t('modal.readFullFree')}
+              </a>
+              <a
+                href={freeDownloadUrl}
+                className="comic-cta-green inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-lg px-5 py-2.5 text-xs font-bold no-underline"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                {t('store.downloadFree')}
+              </a>
+            </div>
+          ) : !isPurchased && !isAvailable ? (
             <div className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#FFB020]/45 bg-[#FFB020]/10 px-5 py-2.5 text-xs font-bold tracking-wide text-[#FFB020] whitespace-nowrap">
               <Clock className="h-4 w-4" aria-hidden="true" />
               COMING UP SOON

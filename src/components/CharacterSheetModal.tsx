@@ -31,7 +31,7 @@ export default function CharacterSheetModal({ character, onClose }: CharacterShe
         onClick={(e) => e.stopPropagation()}
         className="comic-panel relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl p-4 sm:p-6"
       >
-        <div className="mb-4 flex items-center justify-between gap-4 border-b border-slate-800 pb-3">
+        <div className="mb-4 flex items-center justify-between gap-4 border-b border-white/10 pb-3">
           <div>
             <h3 className="font-display text-xl font-bold text-white">
               {character.name} — {character.title}
@@ -45,13 +45,13 @@ export default function CharacterSheetModal({ character, onClose }: CharacterShe
             type="button"
             aria-label="Close character sheet"
             onClick={onClose}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-[#070B12] text-slate-200 hover:border-white hover:text-white cursor-pointer"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-slate-200 transition-colors hover:border-white/40 hover:text-white cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#070B12]">
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#070b12]">
           <img
             src={character.sheetImage}
             alt={`${character.name} full production sheet`}

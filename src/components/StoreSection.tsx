@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Check,
@@ -12,9 +12,10 @@ import {
 } from 'lucide-react';
 import { CHARACTERS, formatPrice, getIssueAvailability, type ComicIssue } from '../data/comicData';
 import { useLanguage } from '../i18n';
+import SynopsisDropdown from './SynopsisDropdown';
 import StripeBuyButton from './StripeBuyButton';
 
-export type StoreFilter = 'all' | 'issues' | 'bundles';
+export type StoreFilter = 'all' | 'comic' | 'colouring';
 
 interface StoreSectionProps {
   catalog: ComicIssue[];
@@ -45,8 +46,36 @@ export default function StoreSection({
   onPreviewIssue,
   onOpenVault,
 }: StoreSectionProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [zoomIssue, setZoomIssue] = useState<ComicIssue | null>(null);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const filterMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!filterOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (filterMenuRef.current && !filterMenuRef.current.contains(event.target as Node)) {
+        setFilterOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setFilterOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [filterOpen]);
+
+  const filterOptions = [
+    { id: 'all' as const, label: t('store.showAll') },
+    { id: 'comic' as const, label: t('store.catComic') },
+    { id: 'colouring' as const, label: t('store.catColouring') },
+  ];
+  const activeFilterLabel =
+    filterOptions.find((option) => option.id === filter)?.label ?? filterOptions[0].label;
 
   useEffect(() => {
     if (!zoomIssue) return;
@@ -68,60 +97,57 @@ export default function StoreSection({
     : null;
 
   const filteredIssues = catalog.filter((item) => {
-    if (filter === 'issues' && item.id === 'complete-bundle') return false;
-    if (filter === 'bundles' && item.id !== 'complete-bundle') return false;
     if (characterFilterId && !item.featuredCharacterIds.includes(characterFilterId)) return false;
-    return true;
+    if (filter === 'all') return true;
+    return (item.category ?? 'comic') === filter;
   });
 
   return (
     <>
       {/* How to Purchase — collapsible dropdown above the store catalog */}
-      <section className="border-b border-slate-800/80 bg-[#090E18] py-10 sm:py-14">
+      <section className="border-b border-white/10 bg-[#080d17]/60 py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <details className="group rounded-2xl border border-slate-800 bg-[#0B1220]">
-            <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 sm:px-6">
+          <details className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] backdrop-blur-sm">
+            <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 transition-colors hover:bg-white/[0.03] sm:px-6">
               <div className="min-w-0">
-                <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#4ADE00] uppercase">
-                  {t('store.howTo')}
-                </p>
-                <p className="mt-1 font-display text-lg font-extrabold text-white sm:text-xl">
+                <span className="eyebrow eyebrow--lime">{t('store.howTo')}</span>
+                <p className="mt-1.5 font-display text-lg font-extrabold text-white sm:text-xl">
                   {t('store.howToTitle')}
                 </p>
               </div>
               <span
                 aria-hidden="true"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-[#070B12] text-slate-200 transition-transform duration-200 group-open:rotate-180"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-slate-200 transition-transform duration-200 group-open:rotate-180"
               >
                 <ChevronDown className="h-4 w-4" />
               </span>
             </summary>
 
-            <div className="border-t border-slate-800 px-5 py-6 sm:px-6">
-              <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                <li className="rounded-xl border border-slate-800 bg-[#070B12] p-5">
-                  <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#00D4FF] uppercase">
-                    {t('store.stepPreview')}
-                  </p>
-                  <p className="mt-2 text-sm font-semibold text-white">{t('store.stepPreview')}</p>
+            <div className="border-t border-white/10 px-5 py-6 sm:px-6">
+              <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <li className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#22e1ff]/15 font-mono text-xs font-bold text-[#22e1ff]">
+                    1
+                  </span>
+                  <p className="mt-3 text-sm font-bold text-white">{t('store.stepPreview')}</p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-400">
                     {t('store.stepPreviewBody')}
                   </p>
                 </li>
-                <li className="rounded-xl border border-slate-800 bg-[#070B12] p-5">
-                  <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#4ADE00] uppercase">
-                    {t('store.stepCheckout')}
-                  </p>
-                  <p className="mt-2 text-sm font-semibold text-white">{t('store.stepCheckout')}</p>
+                <li className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#8bf03c]/15 font-mono text-xs font-bold text-[#8bf03c]">
+                    2
+                  </span>
+                  <p className="mt-3 text-sm font-bold text-white">{t('store.stepCheckout')}</p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-400">
                     {t('store.stepCheckoutBody')}
                   </p>
                 </li>
-                <li className="rounded-xl border border-slate-800 bg-[#070B12] p-5">
-                  <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#F472B6] uppercase">
-                    {t('store.stepDownload')}
-                  </p>
-                  <p className="mt-2 text-sm font-semibold text-white">{t('store.stepDownload')}</p>
+                <li className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#ff5c9d]/15 font-mono text-xs font-bold text-[#ff5c9d]">
+                    3
+                  </span>
+                  <p className="mt-3 text-sm font-bold text-white">{t('store.stepDownload')}</p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-400">
                     {t('store.stepDownloadBody')}
                   </p>
@@ -136,58 +162,85 @@ export default function StoreSection({
         </div>
       </section>
 
-      <section id="store" className="border-b border-slate-800/80 bg-[#090E18] py-16 sm:py-20">
+      <section id="store" className="section-alt border-b-0 py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <p className="font-mono text-xs font-medium text-[#4ADE00]">
-              {t('store.eyebrow')}
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <span className="eyebrow eyebrow--lime">{t('store.eyebrow')}</span>
+            <h2 className="mt-3 font-display text-[clamp(2rem,3.4vw,3rem)] font-extrabold tracking-tight text-white">
               {t('store.title')}
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-300">
+            <p className="mt-4 text-base leading-relaxed text-slate-300">
               {t('store.body')}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            {/* Segmented Filter Control */}
-            <div
-              role="group"
-              aria-label="Filter comic editions"
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-[#070B12] p-1"
-            >
-              {(
-                [
-                  { id: 'all', label: 'All Editions' },
-                  { id: 'issues', label: 'Single Issues' },
-                  { id: 'bundles', label: 'Bundles' },
-                ] as const
-              ).map((tab) => {
-                const isActive = filter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => onChangeFilter(tab.id)}
-                    className={`min-h-[36px] rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      isActive
-                        ? 'bg-[#00D4FF] text-[#041019]'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
+            {/* Themed category dropdown: All / Comic Online / Colouring Edition */}
+            <div ref={filterMenuRef} className="relative">
+              <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={filterOpen}
+                aria-label={t('store.category')}
+                onClick={() => setFilterOpen((open) => !open)}
+                className="inline-flex min-h-[42px] w-full min-w-[220px] items-center justify-between gap-2 rounded-full border border-white/10 bg-white/[0.05] px-4 py-2 text-xs font-bold text-white shadow-[0_10px_30px_-18px_rgba(0,0,0,0.9)] backdrop-blur-xl transition-colors hover:border-[#22e1ff]/60 hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#22e1ff] cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full bg-[#22e1ff] shadow-[0_0_10px_2px_rgba(34,225,255,0.6)]"
+                    aria-hidden="true"
+                  />
+                  <span className="whitespace-nowrap">{activeFilterLabel}</span>
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-[#22e1ff] transition-transform duration-200 ${
+                    filterOpen ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {filterOpen && (
+                <div
+                  role="listbox"
+                  aria-label={t('store.category')}
+                  className="absolute right-0 z-40 mt-2 w-64 overflow-hidden rounded-2xl border border-white/10 bg-[#080d17]/95 p-1.5 shadow-[0_28px_70px_-24px_rgba(0,0,0,0.95)] backdrop-blur-xl"
+                >
+                  {filterOptions.map((option) => {
+                    const isActive = filter === option.id;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        role="option"
+                        aria-selected={isActive}
+                        onClick={() => {
+                          onChangeFilter(option.id);
+                          setFilterOpen(false);
+                        }}
+                        className={`flex min-h-[42px] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-left text-xs font-bold transition-colors cursor-pointer ${
+                          isActive
+                            ? 'bg-gradient-to-r from-[#22e1ff] to-[#16b6ff] text-[#04121a] shadow-[0_8px_20px_-10px_rgba(34,225,255,0.9)]'
+                            : 'text-slate-200 hover:bg-white/[0.06] hover:text-white'
+                        }`}
+                      >
+                        <span className="whitespace-nowrap">{option.label}</span>
+                        {isActive && (
+                          <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {completedOrdersCount > 0 && (
               <button
                 type="button"
                 onClick={onOpenVault}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#4ADE00]/60 bg-[#070B12] px-4 py-2 text-xs font-bold text-[#4ADE00] hover:bg-[#4ADE00]/10 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#8bf03c]/50 bg-[#8bf03c]/10 px-4 py-2 text-xs font-bold text-[#8bf03c] transition-colors hover:bg-[#8bf03c]/20 cursor-pointer"
               >
                 <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Download Vault ({completedOrdersCount})</span>
@@ -197,7 +250,7 @@ export default function StoreSection({
         </div>
 
         {activeFilterCharacter && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-[#0F1726] px-4 py-2.5 text-xs">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs">
             <span className="text-slate-300">
               Showing PDF editions featuring{' '}
               <strong className="text-white">{activeFilterCharacter.name}</strong> (
@@ -206,7 +259,7 @@ export default function StoreSection({
             <button
               type="button"
               onClick={onClearCharacterFilter}
-              className="font-semibold text-[#00D4FF] hover:underline cursor-pointer"
+              className="font-semibold text-[#22e1ff] hover:underline cursor-pointer"
             >
               Show All Issues
             </button>
@@ -215,7 +268,7 @@ export default function StoreSection({
 
         {/* Store Catalog Grid */}
         {filteredIssues.length === 0 ? (
-          <div className="mt-8 flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-[#070B12] px-6 py-14 text-center">
+          <div className="mt-8 flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-16 text-center">
             <p className="font-display text-lg font-bold text-white">
               {t('store.noMatchTitle')}
             </p>
@@ -242,6 +295,7 @@ export default function StoreSection({
                 : `${issue.title} featuring ${coverChar.name}`;
               const inCart = (cartQuantities[issue.id] || 0) > 0;
               const isPurchased = purchasedIssueIds.has(issue.id);
+              const isFree = Boolean(issue.isFree) || issue.priceCents === 0;
               const isAvailable = getIssueAvailability(issue) === 'available';
               const featuredNames = issue.featuredCharacterIds
                 .map((id) => CHARACTERS.find((c) => c.id === id)?.name)
@@ -254,17 +308,19 @@ export default function StoreSection({
                       issue.previewPages.filter((page) => !page.locked).length
                   )
                 : 0;
+              const localizedSynopsis =
+                language === 'ms' && issue.synopsisMs ? issue.synopsisMs : issue.synopsis;
               const hasLongSynopsis =
-                issue.synopsis.includes('\n') || issue.synopsis.length > 240;
+                localizedSynopsis.includes('\n') || localizedSynopsis.length > 240;
 
               return (
                 <article
                   key={issue.id}
-                  className="comic-panel comic-panel-interactive flex flex-col justify-between overflow-hidden rounded-2xl"
+                  className="comic-panel comic-panel-interactive flex flex-col justify-between overflow-hidden"
                 >
                   <div>
                     {/* Cover Visual Frame */}
-                    <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-slate-800 bg-[#070B12]">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-[#070b12]">
                       <button
                         type="button"
                         onClick={() => setZoomIssue(issue)}
@@ -275,11 +331,15 @@ export default function StoreSection({
                           src={coverSrc}
                           alt={coverAlt}
                           referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-110"
+                          className={`h-full w-full transition-transform duration-300 ease-out group-hover:scale-105 ${
+                            issue.category === 'colouring'
+                              ? 'bg-[#0a0f18] object-contain'
+                              : 'object-cover object-top'
+                          }`}
                         />
                       </button>
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070B12] via-[#070B12]/35 to-transparent" />
-                      <div className="pointer-events-none absolute left-4 top-4 z-10">
+                      <div className="pointer-events-none absolute left-4 top-4 z-10 flex flex-wrap items-center gap-2">
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-bold tracking-[0.14em] uppercase shadow-[0_6px_18px_rgba(0,0,0,0.35)] backdrop-blur-sm ${
                             isAvailable
@@ -293,6 +353,16 @@ export default function StoreSection({
                           />
                           {isAvailable ? t('store.nowAvailable') : t('store.comingUpSoon')}
                         </span>
+                        {isFree && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8bf03c]/70 bg-[#8bf03c] px-3 py-1 font-mono text-[10px] font-bold tracking-[0.14em] text-[#06140a] uppercase shadow-[0_6px_18px_rgba(0,0,0,0.35)]">
+                            {t('store.free')}
+                          </span>
+                        )}
+                        {!isFree && Boolean(issue.originalPriceCents) && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ff5c9d]/70 bg-[#ff5c9d] px-3 py-1 font-mono text-[10px] font-bold tracking-[0.14em] text-[#1b0511] uppercase shadow-[0_6px_18px_rgba(0,0,0,0.35)]">
+                            {t('store.sale')}
+                          </span>
+                        )}
                       </div>
                       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 sm:p-5">
                         <div>
@@ -306,7 +376,7 @@ export default function StoreSection({
                             {issue.title}
                           </h3>
                         </div>
-                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-700/80 bg-[#070B12]/80 text-[#00D4FF]">
+                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#070b12]/80 text-[#22e1ff]">
                           <ZoomIn className="h-4 w-4" aria-hidden="true" />
                         </span>
                       </div>
@@ -315,9 +385,13 @@ export default function StoreSection({
                     {/* Card Body */}
                     <div className="p-5 sm:p-6">
                       <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-400">
-                        <span>{issue.pages > 0 ? `${issue.pages} Pages` : 'Pages TBA'}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{issue.fileSizeMb} PDF</span>
+                        <span>{issue.pages > 0 ? `${issue.pages} Pages` : issue.category === 'colouring' ? 'Printable A4' : 'Pages TBA'}</span>
+                        {issue.fileSizeMb && issue.fileSizeMb.trim().toUpperCase() !== 'TBA' && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>{issue.fileSizeMb} PDF</span>
+                          </>
+                        )}
                         {issue.language && (
                           <>
                             <span aria-hidden="true">·</span>
@@ -329,26 +403,17 @@ export default function StoreSection({
                       </div>
 
                       {hasLongSynopsis ? (
-                        <details className="group mt-3 rounded-lg border border-slate-800 bg-[#070B12]/60 px-3.5 py-2.5">
-                          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-[#00D4FF] [&::-webkit-details-marker]:hidden">
-                            <span className="group-open:hidden">{t('store.readSynopsis')}</span>
-                            <span className="hidden group-open:inline">{t('store.hideSynopsis')}</span>
-                            <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
-                          </summary>
-                          <p className="mt-3 whitespace-pre-line border-t border-slate-800 pt-3 text-sm leading-relaxed text-slate-300">
-                            {issue.synopsis}
-                          </p>
-                        </details>
+                        <SynopsisDropdown text={localizedSynopsis} />
                       ) : (
                         <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                          {issue.synopsis}
+                          {localizedSynopsis}
                         </p>
                       )}
 
-                      <ul className="mt-4 space-y-1.5 border-t border-slate-800/80 pt-4 text-xs text-slate-300">
+                      <ul className="mt-4 space-y-1.5 border-t border-white/10 pt-4 text-xs text-slate-300">
                         {issue.highlights.map((point) => (
                           <li key={point} className="flex items-center gap-2">
-                            <Check className="h-3.5 w-3.5 shrink-0 text-[#4ADE00]" aria-hidden="true" />
+                            <Check className="h-3.5 w-3.5 shrink-0 text-[#8bf03c]" aria-hidden="true" />
                             <span>{point}</span>
                           </li>
                         ))}
@@ -357,10 +422,12 @@ export default function StoreSection({
                   </div>
 
                   {/* Price + Actions Footer */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 bg-[#0B1220] px-5 py-4 sm:px-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-white/[0.02] px-5 py-4 sm:px-6">
                     <div className="flex items-baseline gap-2">
-                      <span className="font-mono text-2xl font-bold tabular-nums text-white">
-                        {formatPrice(issue.priceCents)}
+                      <span
+                        className={`font-mono text-2xl font-bold tabular-nums ${isFree ? 'text-[#8bf03c]' : 'text-white'}`}
+                      >
+                        {isFree ? t('store.free') : formatPrice(issue.priceCents)}
                       </span>
                       {issue.originalPriceCents && (
                         <span className="font-mono text-xs tabular-nums text-slate-500 line-through">
@@ -373,15 +440,38 @@ export default function StoreSection({
                       <button
                         type="button"
                         onClick={() => onPreviewIssue(issue)}
-                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-700 bg-[#070B12] px-3.5 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-slate-500 hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+                        className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-[#22e1ff]/60 hover:text-white cursor-pointer"
                       >
                         <BookOpen className="h-3.5 w-3.5 text-[#00D4FF]" aria-hidden="true" />
                         <span>
-                          {freeReviewPages > 0 ? t('store.readFreePages', { count: freeReviewPages }) : t('store.preview')}
+                          {isFree
+                            ? t('store.pagePreviews')
+                            : freeReviewPages > 0
+                              ? t('store.readFreePages', { count: freeReviewPages })
+                              : t('store.preview')}
                         </span>
                       </button>
 
-                      {isPurchased ? (
+                      {isFree ? (
+                        <>
+                          <a
+                            href={`/api/free-download/${issue.id}?mode=inline`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="comic-cta-cyan inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-bold no-underline shrink-0"
+                          >
+                            <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{t('store.readFree')}</span>
+                          </a>
+                          <a
+                            href={`/api/free-download/${issue.id}`}
+                            className="comic-cta-green inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-bold no-underline shrink-0"
+                          >
+                            <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{t('store.downloadFree')}</span>
+                          </a>
+                        </>
+                      ) : isPurchased ? (
                         <button
                           type="button"
                           onClick={onOpenVault}
@@ -392,7 +482,7 @@ export default function StoreSection({
                         </button>
                       ) : !isAvailable ? (
                         <div
-                          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[#FFB020]/45 bg-[#FFB020]/10 px-4 py-2 text-xs font-bold tracking-wide text-[#FFB020] whitespace-nowrap shrink-0"
+                          className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#ffc24b]/45 bg-[#ffc24b]/10 px-4 py-2 text-xs font-bold tracking-wide text-[#ffc24b]"
                           aria-label={`${issue.issueNumber} is coming up soon`}
                         >
                           <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -469,7 +559,7 @@ export default function StoreSection({
             type="button"
             onClick={() => setZoomIssue(null)}
             aria-label={t('store.closeZoom')}
-            className="absolute right-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-700 bg-[#0F1726] text-slate-200 transition-colors hover:border-slate-500 hover:text-white cursor-pointer"
+            className="absolute right-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-slate-200 backdrop-blur-sm transition-colors hover:border-white/40 hover:text-white cursor-pointer"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

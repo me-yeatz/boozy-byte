@@ -166,6 +166,56 @@ function resolvePrivatePdf(filename: string): string | null {
   return resolved;
 }
 
+interface ByteRange {
+  start: number;
+  end: number;
+}
+
+/** Parse a single HTTP byte range. Returns null when absent, 'invalid' when unsatisfiable. */
+function parseByteRange(
+  rangeHeader: string | undefined,
+  fileSize: number
+): ByteRange | 'invalid' | null {
+  if (!rangeHeader) {
+    return null;
+  }
+
+  const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+  if (!match) {
+    return 'invalid';
+  }
+
+  const [, startText, endText] = match;
+  if (!startText && !endText) {
+    return 'invalid';
+  }
+
+  let start: number;
+  let end: number;
+
+  if (!startText) {
+    // Suffix range: bytes=-500 returns the final 500 bytes.
+    const suffixLength = Number(endText);
+    if (!Number.isFinite(suffixLength) || suffixLength <= 0) {
+      return 'invalid';
+    }
+    start = Math.max(0, fileSize - suffixLength);
+    end = fileSize - 1;
+  } else {
+    start = Number(startText);
+    end = endText ? Number(endText) : fileSize - 1;
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start > end) {
+      return 'invalid';
+    }
+    if (start >= fileSize) {
+      return 'invalid';
+    }
+    end = Math.min(end, fileSize - 1);
+  }
+
+  return { start, end };
+}
+
 /** Strip characters unsupported by StandardFonts WinAnsi encoding so PDF generation never throws. */
 function sanitizeWinAnsi(text: string): string {
   return text
@@ -857,6 +907,107 @@ export function createApiApp() {
     });
   });
 
+  // Free editions (e.g. Edition 00) are publicly readable and downloadable without checkout.
+  app.get('/api/free-download/:itemId', async (req, res) => {
+    const { itemId } = req.params;
+    const comic = COMIC_CATALOG.find((c) => c.id === itemId);
+    if (!comic || !comic.isFree) {
+      res.status(404).json({ error: 'Free comic edition not found.' });
+      return;
+    }
+
+    const inline = req.query.mode === 'inline';
+    const safeFileId = comic.id.replace(/[^a-zA-Z0-9_-]/g, '');
+    const downloadName = `Boozy-and-Byte-${safeFileId}.pdf`;
+    const contentDisposition = `${inline ? 'inline' : 'attachment'}; filename="${downloadName}"`;
+    const realPdfPath = comic.pdfFilename ? resolvePrivatePdf(comic.pdfFilename) : null;
+
+    try {
+      if (realPdfPath) {
+        const fileSize = fs.statSync(realPdfPath).size;
+        const range = parseByteRange(req.headers.range, fileSize);
+
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', contentDisposition);
+        res.setHeader('Accept-Ranges', 'bytes');
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+
+        if (range === 'invalid') {
+          res.status(416);
+          res.setHeader('Content-Range', `bytes */${fileSize}`);
+          res.end();
+          return;
+        }
+
+        const start = range ? range.start : 0;
+        const end = range ? range.end : fileSize - 1;
+
+        if (range) {
+          res.status(206);
+          res.setHeader('Content-Range', `bytes ${start}-${end}/${fileSize}`);
+        }
+        res.setHeader('Content-Length', end - start + 1);
+
+        if (req.method === 'HEAD') {
+          res.end();
+          return;
+        }
+
+        const stream = fs.createReadStream(realPdfPath, { start, end });
+        res.on('close', () => {
+          if (!stream.destroyed) {
+            stream.destroy();
+          }
+        });
+        stream
+          .on('error', (streamErr) => {
+            console.error('Free PDF stream failed:', streamErr);
+            if (!res.headersSent) {
+              res.status(500).json({ error: 'Failed to stream PDF edition.' });
+            } else {
+              res.end();
+            }
+          })
+          .pipe(res);
+        return;
+      }
+
+      const pdfBytes = Buffer.from(
+        await generateComicPdf(comic, 'Free Reader', 'free@boozyandbyte.local', 'FREE')
+      );
+      const range = parseByteRange(req.headers.range, pdfBytes.length);
+
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', contentDisposition);
+      res.setHeader('Accept-Ranges', 'bytes');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+
+      if (range === 'invalid') {
+        res.status(416);
+        res.setHeader('Content-Range', `bytes */${pdfBytes.length}`);
+        res.end();
+        return;
+      }
+
+      if (range) {
+        res.status(206);
+        res.setHeader(
+          'Content-Range',
+          `bytes ${range.start}-${range.end}/${pdfBytes.length}`
+        );
+        res.setHeader('Content-Length', range.end - range.start + 1);
+        res.end(pdfBytes.subarray(range.start, range.end + 1));
+        return;
+      }
+
+      res.setHeader('Content-Length', pdfBytes.length);
+      res.end(pdfBytes);
+    } catch (err) {
+      console.error('Free PDF generation failed:', err);
+      res.status(500).json({ error: 'Failed to generate PDF comic edition.' });
+    }
+  });
+
   app.post('/api/checkout', (req, res) => {
     const body = req.body as {
       buyerName?: unknown;
@@ -901,6 +1052,13 @@ export function createApiApp() {
       const catalogItem = COMIC_CATALOG.find((c) => c.id === id);
       if (!catalogItem) {
         res.status(404).json({ error: `Comic issue "${id}" was not found.` });
+        return;
+      }
+
+      if (catalogItem.isFree) {
+        res.status(400).json({
+          error: `${catalogItem.issueNumber} is free — no checkout needed. Download it directly from the Store.`,
+        });
         return;
       }
 

@@ -77,7 +77,13 @@ export default function App() {
   };
 
   const handleShopCharacter = (characterId: string) => {
-    setStoreFilter('all');
+    const matches = catalog.filter((item) => item.featuredCharacterIds.includes(characterId));
+    const visibleMatches = matches.filter(
+      (item) => storeFilter === 'all' || (item.category ?? 'comic') === storeFilter
+    );
+    if (visibleMatches.length === 0 && matches[0]) {
+      setStoreFilter(matches[0].category ?? 'comic');
+    }
     setCharacterFilterId(characterId);
     scrollToSection('store');
   };
@@ -138,7 +144,7 @@ export default function App() {
   const totalCartItems = Object.values(cartQuantities).reduce((sum, q) => sum + q, 0);
 
   return (
-    <div className="min-h-screen bg-[#070B12] text-slate-100">
+    <div className="min-h-screen bg-transparent text-[#eef3ff]">
       <Navbar
         cartCount={totalCartItems}
         hasDownloads={completedOrders.length > 0}
@@ -187,30 +193,41 @@ export default function App() {
           }}
         />
 
-        <ColouringEditionSection onShopIssue={() => scrollToSection('store')} />
+        <ColouringEditionSection
+          onShopIssue={() => {
+            setStoreFilter('colouring');
+            setCharacterFilterId(null);
+            scrollToSection('store');
+          }}
+        />
 
         <AboutSection onOpenStore={() => scrollToSection('store')} />
       </main>
-      <footer className="border-t border-slate-800/90 bg-[#05080E] py-10">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
+      <footer className="relative mt-4 overflow-hidden border-t border-white/10 bg-[#05080f]/80">
+        <div className="gradient-line absolute inset-x-0 top-0" />
+        <div className="comic-halftone pointer-events-none absolute inset-0 opacity-[0.08]" aria-hidden="true" />
+        <div className="relative mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 py-12 sm:flex-row sm:items-center sm:px-6">
           <div>
-            <p className="font-display text-base font-extrabold text-white">
-              Boozy <span className="text-[#00D4FF]">&amp;</span>{' '}
-              <span className="text-[#4ADE00]">Byte</span>
+            <p className="font-display text-lg font-extrabold tracking-tight text-white">
+              Boozy <span className="text-gradient">&amp;</span>{' '}
+              <span className="text-[#8bf03c]">Byte</span>
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-2 max-w-sm text-xs leading-relaxed text-slate-400">
               Independent Digital Comic Press · Volume 1 PDF Editions &amp; Character Lore Archive
+            </p>
+            <p className="mt-4 text-[11px] text-slate-500">
+              © {new Date().getFullYear()} yeatz studio. All spirits reserved.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-5 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-400">
             <a
               href="#home"
               onClick={(e) => {
                 e.preventDefault();
                 scrollToSection('home');
               }}
-              className="hover:text-white"
+              className="transition-colors hover:text-[#22e1ff]"
             >
               {t('nav.home')}
             </a>
@@ -220,7 +237,7 @@ export default function App() {
                 e.preventDefault();
                 scrollToSection('story');
               }}
-              className="hover:text-white"
+              className="transition-colors hover:text-[#22e1ff]"
             >
               {t('nav.story')}
             </a>
@@ -230,7 +247,7 @@ export default function App() {
                 e.preventDefault();
                 scrollToSection('characters');
               }}
-              className="hover:text-white"
+              className="transition-colors hover:text-[#22e1ff]"
             >
               {t('nav.characters')}
             </a>
@@ -240,7 +257,7 @@ export default function App() {
                 e.preventDefault();
                 scrollToSection('store');
               }}
-              className="hover:text-white"
+              className="transition-colors hover:text-[#22e1ff]"
             >
               {t('nav.store')}
             </a>
@@ -250,14 +267,14 @@ export default function App() {
                 e.preventDefault();
                 scrollToSection('about');
               }}
-              className="hover:text-white"
+              className="transition-colors hover:text-[#22e1ff]"
             >
               {t('nav.about')}
             </a>
           </div>
         </div>
 
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
           <VisitorBadge snapshot={visitorSnapshot} statsReachable={statsReachable} />
         </div>
       </footer>
